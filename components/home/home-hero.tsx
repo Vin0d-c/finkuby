@@ -98,7 +98,7 @@ export function HomeHero() {
             <div className="pointer-events-none absolute inset-0">
               <span
                 aria-hidden
-                className="orbit-travel orbit-travel-outer orbit-travel-outer--dot absolute aspect-square w-[2.5%] rounded-full bg-[#1E7FD4]"
+                className="orbit-travel orbit-travel-outer orbit-travel-outer--dot absolute aspect-square w-[4%] rounded-full bg-[#1E7FD4]"
               />
               <Link
                 href="/loans/personal"
