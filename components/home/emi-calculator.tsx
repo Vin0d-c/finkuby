@@ -589,7 +589,7 @@ export function EmiCalculator({
             <div
               onPointerEnter={stopAutoRoll}
               onWheel={stopAutoRoll}
-              className="relative z-20 h-[26rem] lg:absolute lg:-inset-y-24 lg:-left-28 lg:h-auto lg:w-[calc((100%-8rem)/3+2.5rem)] lg:py-24 lg:pl-10"
+              className="relative z-20 h-[26rem] lg:absolute lg:-inset-y-24 lg:-left-16 lg:h-auto lg:w-[calc((100%-8rem)/3+2.5rem)] lg:py-24 lg:pl-10"
               style={{
                 maskImage:
                   "linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%)",
@@ -679,7 +679,7 @@ export function EmiCalculator({
           {isDesktop ? (
             <div
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-[calc((100%-4rem)/3-6.5rem)] z-30 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
+              className="pointer-events-none absolute top-1/2 left-[calc((100%-4rem)/3-2.75rem)] z-30 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
             >
               <MotionConfig reducedMotion="never">
                 <motion.div

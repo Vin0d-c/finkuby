@@ -28,7 +28,7 @@ export function PageShell({
       )}
       {/* Spacer only for solid header — fade header sits over the hero. */}
       {fadeHeader ? null : (
-        <div aria-hidden className="h-[48px] sm:h-[88px]" />
+        <div aria-hidden className="h-[48px] sm:h-[72px]" />
       )}
       <main className="flex-1">{children}</main>
       <SiteFooter />

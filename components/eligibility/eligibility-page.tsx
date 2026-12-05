@@ -19,7 +19,7 @@ import {
 const loanOptions = calculatorProducts.filter((p) => p.inPicker);
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-[#d5e3f2] bg-white px-4 py-3 text-[15px] font-medium text-[#1A2B56] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#9aa8bc] focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/20";
+  "mt-1 w-full rounded-xl border border-[#d5e3f2] bg-white px-3.5 py-2.5 text-[14px] font-medium text-[#1A2B56] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#9aa8bc] focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/20 sm:mt-1.5 sm:px-4 sm:py-3 sm:text-[15px]";
 
 /** Full eligibility page — matches the Check Your Loan Eligibility layout. */
 export function EligibilityPage() {
@@ -80,9 +80,9 @@ export function EligibilityPage() {
   };
 
   return (
-    <main className="min-h-svh bg-[#f4f7fb]">
-      <div className="mx-auto grid max-w-[1400px] items-start gap-6 px-5 pt-5 pb-8 sm:gap-10 sm:px-8 sm:py-10 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-16 xl:gap-20">
-        <div className="max-w-xl lg:pt-4">
+    <main className="min-h-svh bg-[#f4f7fb] lg:h-svh lg:overflow-hidden">
+      <div className="mx-auto grid max-w-[1400px] items-start gap-5 px-5 pt-4 pb-6 sm:gap-8 sm:px-8 sm:py-8 lg:h-full lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-12 lg:py-6 xl:gap-14">
+        <div className="max-w-xl lg:pt-0">
           <Link
             href="/"
             aria-label="Finkuby Technologies home"
@@ -94,37 +94,37 @@ export function EligibilityPage() {
               width={260}
               height={64}
               priority
-              className="h-10 w-auto object-contain sm:h-14"
+              className="h-9 w-auto object-contain sm:h-12 lg:h-11"
             />
           </Link>
 
-          <h1 className="font-agrandir mt-5 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-12">
+          <h1 className="font-agrandir mt-4 text-[clamp(1.75rem,3.8vw,2.75rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-8 lg:mt-6">
             Check Your Loan Eligibility
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#40B5FF] sm:mt-3" />
-          <p className="mt-3 max-w-md text-base leading-relaxed text-[#5b6b82] sm:mt-5 sm:text-lg">
+          <div className="mt-2 h-1 w-14 rounded-full bg-[#40B5FF] sm:mt-2.5" />
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#5b6b82] sm:mt-4 sm:text-base lg:text-[15px]">
             Answer a few quick questions and we&apos;ll find loan options that
             suit you.
           </p>
 
           {/* Desktop only — sits under the intro in the left column. */}
-          <div className="mt-10 hidden w-full max-w-md lg:block">
+          <div className="mt-6 hidden w-full max-w-md lg:mt-5 lg:block">
             <Image
               src="/elig.png"
               alt=""
               width={800}
               height={600}
-              className="h-auto w-full object-contain"
+              className="h-auto max-h-[min(38svh,18rem)] w-full object-contain object-left"
               priority
             />
-            <p className="mt-4 text-center text-sm font-medium text-[#5b6b82] sm:text-base">
+            <p className="mt-2.5 text-center text-sm font-medium text-[#5b6b82] lg:text-left">
               Your data is safe with us
             </p>
           </div>
         </div>
 
-        <div className="rounded-[1.75rem] border border-[#e3eaf4] bg-white p-5 shadow-[0_18px_48px_rgba(26,43,86,0.08)] sm:p-7 md:p-8">
-          <div className="grid gap-5">
+        <div className="rounded-[1.5rem] border border-[#e3eaf4] bg-white p-4 shadow-[0_18px_48px_rgba(26,43,86,0.08)] sm:rounded-[1.75rem] sm:p-6 md:p-7 lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto">
+          <div className="grid gap-3.5 sm:gap-4">
             <div ref={loanMenuRef} className="relative grid">
               <span className="text-sm font-semibold text-[#1A2B56]">
                 Loan Type <span className="text-[#ef4444]">*</span>
@@ -179,7 +179,7 @@ export function EligibilityPage() {
               ) : null}
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+            <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-3">
               <label className="grid content-start">
                 <span className="text-sm font-semibold text-[#1A2B56]">
                   Net Monthly Income <span className="text-[#ef4444]">*</span>
@@ -215,13 +215,13 @@ export function EligibilityPage() {
                     className={fieldClass}
                   />
                 </label>
-                <span className="mt-1.5 text-xs text-[#8b95a6]">
+                <span className="mt-1 text-xs text-[#8b95a6]">
                   Enter 0 if you have none
                 </span>
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+            <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-3">
               <div className="grid content-start">
                 <label className="grid">
                   <span className="text-sm font-semibold text-[#1A2B56]">
@@ -236,7 +236,7 @@ export function EligibilityPage() {
                     className={fieldClass}
                   />
                 </label>
-                <span className="mt-1.5 text-xs text-[#8b95a6]">
+                <span className="mt-1 text-xs text-[#8b95a6]">
                   Pick your company from the list or type your employer name
                   manually.
                 </span>
@@ -261,7 +261,7 @@ export function EligibilityPage() {
               </label>
             </div>
 
-            <div className="rounded-xl border border-dashed border-[#40B5FF]/45 bg-[#eaf6ff] px-4 py-3.5">
+            <div className="rounded-xl border border-dashed border-[#40B5FF]/45 bg-[#eaf6ff] px-3.5 py-3">
               <label className="flex cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
@@ -277,7 +277,7 @@ export function EligibilityPage() {
                 </span>
               </label>
               {hasCcObligations ? (
-                <label className="mt-3 grid">
+                <label className="mt-2.5 grid">
                   <span className="text-sm font-semibold text-[#1A2B56]">
                     Credit Card Outstanding{" "}
                     <span className="text-[#ef4444]">*</span>
@@ -305,13 +305,13 @@ export function EligibilityPage() {
               type="button"
               disabled={submitting}
               onClick={checkEligibility}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#40B5FF] px-5 py-3.5 text-[15px] font-semibold text-white disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#40B5FF] px-5 py-3 text-[15px] font-semibold text-white disabled:opacity-70"
             >
               {submitting ? "Checking…" : "Check Eligibility"}
               <Icon name="arrowRight" className="h-4 w-4" />
             </button>
 
-            <div className="relative pt-1 text-center">
+            <div className="relative text-center">
               <div
                 aria-hidden
                 className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#e3eaf4]"
@@ -338,17 +338,17 @@ export function EligibilityPage() {
           </div>
         </div>
 
-        {/* Mobile only — image below the form card. */}
-        <div className="mx-auto w-full max-w-md lg:hidden">
+        {/* Mobile only — compact image below the form card. */}
+        <div className="mx-auto w-full max-w-[16rem] lg:hidden">
           <Image
             src="/elig.png"
             alt=""
             width={800}
             height={600}
-            className="h-auto w-full object-contain"
+            className="mx-auto h-auto max-h-[22svh] w-full object-contain"
             priority
           />
-          <p className="mt-4 text-center text-sm font-medium text-[#5b6b82] sm:text-base">
+          <p className="mt-2 text-center text-xs font-medium text-[#5b6b82]">
             Your data is safe with us
           </p>
         </div>

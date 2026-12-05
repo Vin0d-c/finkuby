@@ -330,7 +330,7 @@ function CalculatorMenu({
 }
 
 // finkubylogo-4 is the navy header wordmark (same box size as logo-2).
-const LOGO_BOX = "block h-11 w-[5.5rem] shrink-0 sm:h-16 sm:w-32";
+const LOGO_BOX = "block h-11 w-[5.5rem] shrink-0 sm:h-12 sm:w-24";
 const LOGO_LIGHT = "/finkubylogo-4.png";
 
 function MobileMenu({
@@ -375,7 +375,7 @@ function MobileMenu({
           }
         }}
       >
-        <div className="relative z-10 flex h-[48px] shrink-0 items-center gap-1.5 px-2 sm:h-[88px] sm:gap-2 sm:px-3">
+        <div className="relative z-10 flex h-[48px] shrink-0 items-center gap-1.5 px-2 sm:h-[72px] sm:gap-2 sm:px-3">
           <button
             type="button"
             aria-label="Back"
@@ -636,7 +636,7 @@ export function SiteHeader({
   return (
     <div
       ref={rootRef}
-      className="relative mx-auto flex h-[48px] w-full items-center gap-1.5 pr-2 pl-2 sm:h-[88px] sm:gap-2 sm:pr-4 sm:pl-8 md:gap-0 lg:pr-5 lg:pl-12"
+      className="relative mx-auto flex h-[48px] w-full items-center gap-1.5 pr-2 pl-2 sm:h-[72px] sm:gap-2 sm:pr-4 sm:pl-8 md:gap-0 lg:pr-5 lg:pl-12"
     >
       <GooeyNav
         rootRef={rootRef}
