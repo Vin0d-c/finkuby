@@ -81,7 +81,7 @@ export function EligibilityPage() {
 
   return (
     <main className="min-h-svh bg-[#f4f7fb]">
-      <div className="mx-auto grid max-w-[1400px] items-start gap-10 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-16 xl:gap-20">
+      <div className="mx-auto grid max-w-[1400px] items-start gap-6 px-5 pt-5 pb-8 sm:gap-10 sm:px-8 sm:py-10 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-16 xl:gap-20">
         <div className="max-w-xl lg:pt-4">
           <Link
             href="/"
@@ -94,20 +94,21 @@ export function EligibilityPage() {
               width={260}
               height={64}
               priority
-              className="h-12 w-auto object-contain sm:h-14"
+              className="h-10 w-auto object-contain sm:h-14"
             />
           </Link>
 
-          <h1 className="font-agrandir mt-10 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-12">
+          <h1 className="font-agrandir mt-5 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-12">
             Check Your Loan Eligibility
           </h1>
-          <div className="mt-3 h-1 w-14 rounded-full bg-[#40B5FF]" />
-          <p className="mt-5 max-w-md text-base leading-relaxed text-[#5b6b82] sm:text-lg">
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#40B5FF] sm:mt-3" />
+          <p className="mt-3 max-w-md text-base leading-relaxed text-[#5b6b82] sm:mt-5 sm:text-lg">
             Answer a few quick questions and we&apos;ll find loan options that
             suit you.
           </p>
 
-          <div className="mt-10 w-full max-w-md">
+          {/* Desktop only — sits under the intro in the left column. */}
+          <div className="mt-10 hidden w-full max-w-md lg:block">
             <Image
               src="/elig.png"
               alt=""
@@ -335,6 +336,21 @@ export function EligibilityPage() {
               </Link>
             </p>
           </div>
+        </div>
+
+        {/* Mobile only — image below the form card. */}
+        <div className="mx-auto w-full max-w-md lg:hidden">
+          <Image
+            src="/elig.png"
+            alt=""
+            width={800}
+            height={600}
+            className="h-auto w-full object-contain"
+            priority
+          />
+          <p className="mt-4 text-center text-sm font-medium text-[#5b6b82] sm:text-base">
+            Your data is safe with us
+          </p>
         </div>
       </div>
     </main>

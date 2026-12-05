@@ -534,11 +534,11 @@ export function HeroHeader({
 
   return (
     <>
-      {/* 1px probe in document flow — leaving the viewport means the user scrolled. */}
+      {/* 1px scroll probe — -mb-px collapses its layout so body white doesn’t show as a top hairline. */}
       <div
         ref={tipRef}
         aria-hidden
-        className="pointer-events-none h-px w-full shrink-0"
+        className="pointer-events-none h-px w-full shrink-0 -mb-px"
       />
       <header
         className={`fixed inset-x-0 top-0 z-[70] border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${

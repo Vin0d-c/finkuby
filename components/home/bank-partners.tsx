@@ -6,26 +6,26 @@ import { banks } from "@/lib/site";
 
 function BankCard({ bank }: { bank: (typeof banks)[number] }) {
   return (
-    <div className="flex h-full w-full items-center gap-5 rounded-2xl bg-white px-5 ring-1 ring-[#e3eaf4]">
-      <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-[#f6f9fd] px-2">
+    <div className="flex h-full w-full items-center gap-3 overflow-hidden rounded-2xl bg-white px-3.5 ring-1 ring-[#e3eaf4] sm:gap-5 sm:px-5">
+      <span className="flex h-12 w-[4.25rem] shrink-0 items-center justify-center rounded-xl bg-[#f6f9fd] px-1.5 sm:h-16 sm:w-24 sm:px-2">
         <Image
           src={bank.logo}
           alt={`${bank.name} logo`}
           width={84}
           height={48}
-          className="h-10 w-auto max-w-full object-contain"
+          className="h-8 w-auto max-w-full object-contain sm:h-10"
         />
       </span>
-      <div className="min-w-0">
-        <p className="truncate text-[15px] font-bold text-[#1A2B56] sm:text-base">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-[#1A2B56] sm:text-[15px] md:text-base">
           {bank.name}
         </p>
-        <p className="mt-1.5 flex gap-3.5 text-[13px] whitespace-nowrap text-[#5b6b82]">
-          <span>
+        <p className="mt-1 flex flex-col gap-0.5 text-[11px] leading-snug text-[#5b6b82] sm:mt-1.5 sm:flex-row sm:flex-wrap sm:gap-x-3.5 sm:gap-y-0.5 sm:text-[13px]">
+          <span className="truncate">
             Rate{" "}
             <span className="font-semibold text-[#1A2B56]">{bank.rate}</span>
           </span>
-          <span>
+          <span className="truncate">
             Approval{" "}
             <span className="font-semibold text-[#16a34a]">
               {bank.approval}
@@ -45,19 +45,19 @@ function BankMarquee() {
       className="relative overflow-hidden py-1"
       style={{
         maskImage:
-          "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
+          "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)",
         WebkitMaskImage:
-          "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
+          "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)",
       }}
     >
       <div
-        className="bank-marquee-track gap-3 px-1"
+        className="bank-marquee-track gap-3 px-3"
         style={{ ["--bank-marquee-duration" as string]: "32s" }}
       >
         {loop.map((bank, i) => (
           <div
             key={`${bank.name}-${i}`}
-            className="h-[7.25rem] w-[min(18.5rem,78vw)] shrink-0"
+            className="h-[6.75rem] w-[min(13.25rem,62vw)] shrink-0"
             aria-hidden={i >= banks.length || undefined}
           >
             <BankCard bank={bank} />

@@ -14,6 +14,7 @@ import {
   useMotionValueEvent,
   useSpring,
 } from "motion/react";
+import { EligibilityLink } from "@/components/eligibility-link";
 import { EligibilityQuickForm } from "@/components/eligibility/eligibility-quick-form";
 import { Modal } from "@/components/modal";
 import Counter from "@/components/ui/reactbits/Counter";
@@ -876,10 +877,17 @@ export function EmiCalculator({
                 </div>
 
             <div className="flex justify-center lg:col-start-2 lg:mt-9 lg:translate-y-6">
+              {/* Mobile → eligibility page; desktop keeps the in-place popup. */}
+              <EligibilityLink
+                product={product.key}
+                className="inline-flex w-52 items-center justify-center rounded-full bg-[#1A2B56] px-5 py-2.5 text-center text-[14px] font-semibold text-white transition-colors hover:bg-[#1A2B56] md:hidden"
+              >
+                Apply for this Loan
+              </EligibilityLink>
               <button
                 type="button"
                 onClick={() => setApplying(true)}
-                className="w-52 rounded-full bg-[#1A2B56] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1A2B56] md:w-56 md:px-6 md:py-3.5 md:text-[15px]"
+                className="hidden w-52 rounded-full bg-[#1A2B56] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1A2B56] md:inline-flex md:w-56 md:items-center md:justify-center md:px-6 md:py-3.5 md:text-[15px]"
               >
                 Apply for this Loan
               </button>

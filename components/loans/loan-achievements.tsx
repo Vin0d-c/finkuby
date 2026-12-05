@@ -40,7 +40,7 @@ export function LoanAchievements() {
           {achievements.map((item) => (
             <article
               key={item.amount}
-              className="relative flex min-h-[22rem] w-full -translate-x-3 flex-col overflow-hidden rounded-2xl bg-[#1A2B56] px-5 py-6 text-white shadow-[0_16px_36px_rgba(26,43,86,0.18)] sm:min-h-[24rem] sm:-translate-x-4 sm:px-6 sm:py-7 lg:-translate-x-6"
+              className="relative mx-auto flex min-h-[22rem] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-[#1A2B56] px-5 py-6 text-white shadow-[0_16px_36px_rgba(26,43,86,0.18)] sm:min-h-[24rem] sm:max-w-lg sm:px-6 sm:py-7 lg:mx-0 lg:max-w-none lg:-translate-x-6"
             >
               <div
                 aria-hidden

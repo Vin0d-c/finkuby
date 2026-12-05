@@ -1,6 +1,5 @@
 import { EligibilityLink } from "@/components/eligibility-link";
 import { Icon, type IconName } from "@/components/ui";
-import { contact } from "@/lib/site";
 
 type Purpose = {
   title: string;
@@ -183,13 +182,13 @@ export function PersonalUseCases() {
               Our loan experts will find the right option for you, at no cost.
             </p>
           </div>
-          <a
-            href={`mailto:${contact.email}`}
+          <button
+            type="button"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#1A2B56] shadow-sm transition hover:bg-[#e7f3ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A2B56]"
           >
             <Icon name="phone" className="h-4 w-4" />
             Talk to an expert
-          </a>
+          </button>
         </div>
       </div>
     </section>
