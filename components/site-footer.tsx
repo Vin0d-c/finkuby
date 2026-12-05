@@ -73,15 +73,14 @@ export function SiteFooter() {
             <Link
               href="/"
               aria-label="Finkuby Technologies home"
-              className="relative block h-[44px] w-[148px] overflow-hidden"
+              className="relative block h-16 w-32 overflow-hidden"
             >
-              {/* The file is a 2000×2000 square with the wordmark across its middle; crop to it. */}
               <Image
-                src="/logo12.png"
+                src="/finkubylogo-3.png"
                 alt="Finkuby Technologies"
                 fill
-                sizes="148px"
-                className="object-cover object-[50%_51%]"
+                sizes="128px"
+                className="object-contain object-left"
               />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed">

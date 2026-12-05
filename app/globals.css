@@ -5,16 +5,14 @@
    from flattening the visuals. */
 @custom-variant motion-reduce (@media (prefers-reduced-motion: reduce) and (prefers-reduced-motion: no-preference));
 
-/* Agrandir — drop licensed .woff2 files into /public/fonts (Bold preferred for headlines). */
+/* Agrandir — use installed local fonts only (no /public/fonts files yet, avoids 404s). */
 @font-face {
   font-family: "Agrandir";
   src:
     local("Agrandir Bold"),
     local("Agrandir-Bold"),
     local("Agrandir Grand Heavy"),
-    local("Agrandir"),
-    url("/fonts/Agrandir-Bold.woff2") format("woff2"),
-    url("/fonts/Agrandir.woff2") format("woff2");
+    local("Agrandir");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -116,11 +114,32 @@ article[id] {
   border: 3px solid #ffffff;
   box-shadow: 0 2px 8px rgba(26,43,86, 0.35);
 }
+
+/* Tighter thumbs on phones so the EMI block fits one viewport. */
+@media (max-width: 767px) {
+  .finkuby-range {
+    height: 4px;
+  }
+  .finkuby-range::-webkit-slider-runnable-track {
+    height: 4px;
+  }
+  .finkuby-range::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-width: 2px;
+  }
+  .finkuby-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-width: 2px;
+  }
+}
 .finkuby-range-on-dark {
   background: linear-gradient(
     to right,
     #40B5FF 0%,
-    #64E0E1 var(--fill, 0%),
+    #7EC8FF var(--fill, 0%),
     rgba(255, 255, 255, 0.22) var(--fill, 0%),
     rgba(255, 255, 255, 0.22) 100%
   );
@@ -147,7 +166,7 @@ article[id] {
     #40B5FF 36%,
     #d6ecff 46%,
     #40B5FF 58%,
-    #64E0E1 70%,
+    #7EC8FF 70%,
     #2a74df 82%,
     #c5e5ff 92%,
     #40B5FF 100%
@@ -164,6 +183,24 @@ article[id] {
   }
   to {
     background-position: 100% 50%;
+  }
+}
+
+/* Bank partners: flat strip on phones — cards roll right → left.
+   Always animate — Windows “animation effects” off reports reduced motion. */
+.bank-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: bank-marquee-rtl var(--bank-marquee-duration, 28s) linear infinite;
+}
+@keyframes bank-marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    /* Negative X = cards travel toward the left edge (right → left). */
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -327,42 +364,6 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   }
 }
 
-.hero-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  opacity: 0;
-}
-/* Equal-width bands; layers crossfade so brand blue / cyan / white rotate. */
-.hero-ring-a {
-  background: radial-gradient(circle closest-side at center, transparent 0 52%, #40B5FF 52.5% 68%, #ffffff 68.5% 84%, #64E0E1 84.5% 100%);
-  animation: hero-ring-a 2.5s linear infinite;
-}
-.hero-ring-b {
-  background: radial-gradient(circle closest-side at center, transparent 0 52%, #ffffff 52.5% 68%, #64E0E1 68.5% 84%, #40B5FF 84.5% 100%);
-  animation: hero-ring-b 2.5s linear infinite;
-}
-.hero-ring-c {
-  background: radial-gradient(circle closest-side at center, transparent 0 52%, #64E0E1 52.5% 68%, #40B5FF 68.5% 84%, #ffffff 84.5% 100%);
-  animation: hero-ring-c 2.5s linear infinite;
-}
-/* Cycle a → c → b so the color shift reads outward, not in. (2.5s loop) */
-@keyframes hero-ring-a {
-  0%, 28% { opacity: 0.85; }
-  34%, 96% { opacity: 0; }
-  100% { opacity: 0.85; }
-}
-@keyframes hero-ring-b {
-  0%, 64% { opacity: 0; }
-  70%, 94% { opacity: 0.85; }
-  100% { opacity: 0; }
-}
-@keyframes hero-ring-c {
-  0%, 30% { opacity: 0; }
-  36%, 62% { opacity: 0.85; }
-  68%, 100% { opacity: 0; }
-}
-
 .neon-header-tube {
   position: absolute;
   z-index: 25;
@@ -373,11 +374,18 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   pointer-events: none;
   transform: scaleX(0);
   transform-origin: center;
-  background: linear-gradient(90deg, #5ee0d4 0%, #1ad4c4 18%, #5ff6ea 50%, #1ad4c4 82%, #5ee0d4 100%);
+  background: linear-gradient(
+    90deg,
+    #40e0d0 0%,
+    #64e0e1 18%,
+    #ffffff 50%,
+    #7ec8ff 82%,
+    #40b5ff 100%
+  );
   box-shadow:
-    0 0 8px 1px rgba(26, 212, 196, 0.95),
-    0 0 22px 4px rgba(20, 190, 220, 0.7),
-    0 12px 36px 8px rgba(40, 190, 235, 0.45);
+    0 0 8px 1px rgba(100, 224, 225, 0.95),
+    0 0 22px 4px rgba(64, 224, 208, 0.75),
+    0 12px 36px 8px rgba(64, 181, 255, 0.4);
   animation:
     neon-tube-on 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards,
     neon-tube-hum 3.8s ease-in-out 2.2s infinite;
@@ -390,12 +398,12 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   opacity: 0;
   background: linear-gradient(
     180deg,
-    rgba(20, 210, 200, 0.95) 0%,
-    rgba(40, 196, 236, 0.82) 16%,
-    rgba(70, 186, 245, 0.68) 34%,
-    rgba(110, 196, 248, 0.5) 52%,
-    rgba(160, 214, 248, 0.28) 72%,
-    rgba(238, 248, 252, 0) 92%
+    rgba(31, 196, 208, 0.55) 0%,
+    rgba(78, 208, 220, 0.4) 16%,
+    rgba(126, 220, 235, 0.28) 34%,
+    rgba(179, 235, 244, 0.16) 55%,
+    rgba(223, 246, 250, 0.08) 78%,
+    rgba(255, 255, 255, 0) 94%
   );
   animation: neon-spill-on 2.6s ease 0.15s forwards;
 }
@@ -438,24 +446,83 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   will-change: transform;
   animation: hero-trust-marquee 9s linear infinite;
 }
-.orbit-spin-outer,
-.orbit-spin-inner,
-.orbit-face-outer,
-.orbit-face-inner {
-  transform-origin: center;
+
+/* Orbit travelers: path motion with offset-rotate 0 keeps icons screen-upright. */
+@keyframes orbit-travel-distance {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
 }
-.orbit-spin-outer { animation: hero-orbit-spin 28s linear infinite; }
-.orbit-face-outer { animation: hero-orbit-spin 28s linear infinite reverse; }
-.orbit-spin-inner { animation: hero-orbit-spin 9s linear infinite reverse; }
-.orbit-face-inner { animation: hero-orbit-spin 9s linear infinite; }
-.orbit-spin-outer:has(.orbit-bubble:hover),
-.orbit-spin-outer:has(.orbit-bubble:hover) .orbit-face-outer,
-.orbit-spin-inner:has(.orbit-bubble:hover),
-.orbit-spin-inner:has(.orbit-bubble:hover) .orbit-face-inner {
-  animation-play-state: paused !important;
+.orbit-travel {
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  animation-name: orbit-travel-distance;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.orbit-travel-outer {
+  /* Match outer ring r=104 in a 240 viewBox → 43.333% of box. */
+  offset-path: circle(43.333% at 50% 50%);
+  animation-duration: 28s;
+}
+.orbit-travel-outer--a {
+  /* Start at 3 o'clock (right). */
+  animation-delay: 0s;
+}
+.orbit-travel-outer--b {
+  /* Opposite side ≈ half orbit. */
+  animation-delay: -14s;
+}
+.orbit-travel-outer--dot {
+  /* Near 12 o'clock. */
+  animation-delay: -21s;
+}
+.orbit-travel-inner {
+  /* Match inner ring r=68 → 28.333%. Start near prior 68.75%/28.75% seat. */
+  offset-path: circle(28.333% at 50% 50%);
+  animation-duration: 9s;
+  animation-direction: reverse;
+  animation-delay: -1.2s;
+}
+.orbit-bubble:hover,
+.orbit-bubble:focus-visible {
+  animation-play-state: paused;
 }
 .orbit-bubble {
   outline: none;
+}
+/* Slow grow → shrink once per cycle; delays/durations differ so pulses feel random. */
+@keyframes orbit-bubble-breathe {
+  0%,
+  38%,
+  100% {
+    transform: scale(1);
+  }
+  58% {
+    transform: scale(1.32);
+  }
+  76% {
+    transform: scale(1);
+  }
+}
+.orbit-bubble-breathe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  animation: orbit-bubble-breathe 8.5s cubic-bezier(0.45, 0.05, 0.25, 1)
+    infinite;
+}
+.orbit-bubble-breathe--a {
+  animation-duration: 9.4s;
+  animation-delay: 1.2s;
+}
+.orbit-bubble-breathe--b {
+  animation-duration: 7.8s;
+  animation-delay: 4.6s;
+}
+.orbit-bubble-breathe--c {
+  animation-duration: 10.2s;
+  animation-delay: 0.4s;
 }
 .orbit-bubble-scale {
   transition: transform 0.28s ease;
@@ -485,4 +552,32 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   from { opacity: 0; transform: translateX(-10px); }
 }
 
-
+/* Mobile hamburger: card slides open and closed. */
+.mobile-menu-backdrop {
+  animation: mobile-menu-backdrop-in 0.28s ease both;
+}
+.mobile-menu-backdrop.is-closing {
+  animation: mobile-menu-backdrop-out 0.28s ease both;
+}
+.mobile-menu-drawer {
+  animation: mobile-menu-drawer-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mobile-menu-drawer.is-closing {
+  animation: mobile-menu-drawer-out 0.3s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+@keyframes mobile-menu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mobile-menu-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes mobile-menu-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes mobile-menu-drawer-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}

@@ -29,18 +29,23 @@ export function CountUp({
     // One paused timeline: replayed from the start each time the number scrolls into view,
     // and rewound to its start state once it is fully off screen, ready for the next pass.
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo(
-      strips,
-      { yPercent: (_, s: HTMLElement) => -100 * (1 - 1 / s.children.length) },
-      { yPercent: 0, duration: (i) => 4 + i * 0.6, ease: "power2.out", immediateRender: true },
-      0,
-    );
-    tl.fromTo(
-      affixes,
-      { yPercent: -60, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 1.4, ease: "back.out(2)", immediateRender: true },
-      1.6,
-    );
+    if (strips.length) {
+      tl.fromTo(
+        strips,
+        { yPercent: (_, s: HTMLElement) => -100 * (1 - 1 / s.children.length) },
+        { yPercent: 0, duration: (i) => 4 + i * 0.6, ease: "power2.out", immediateRender: true },
+        0,
+      );
+    }
+    // Stats without prefix/suffix have an empty NodeList — skip so GSAP doesn't warn.
+    if (affixes.length) {
+      tl.fromTo(
+        affixes,
+        { yPercent: -60, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 1.4, ease: "back.out(2)", immediateRender: true },
+        1.6,
+      );
+    }
 
     const io = new IntersectionObserver(([e]) => {
       // While a button-triggered glide passes through, just show the final figure.

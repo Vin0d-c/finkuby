@@ -1,13 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import CircularGallery from "@/components/CircularGallery";
 import { EligibilityLink } from "@/components/eligibility-link";
 import { Icon } from "@/components/ui";
 import { useInView, useWebglSlot } from "@/components/webgl-slots";
 import { selectEligibilityLoan } from "@/lib/eligibility-selection";
-import { ELIGIBILITY_URL, products, type Product } from "@/lib/site";
+import {
+  ELIGIBILITY_URL,
+  productPageHref,
+  products,
+  type Product,
+} from "@/lib/site";
 import { useRouter } from "next/navigation";
+
+const MOBILE_MQ = "(max-width: 767px)";
+
+function subscribeMobile(onChange: () => void) {
+  const mq = window.matchMedia(MOBILE_MQ);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_MQ).matches,
+    () => false,
+  );
+}
 
 // Cards are drawn at W×H CSS px (matching the gallery's 0.78 aspect) and rasterised at SCALE for sharpness.
 const W = 312;
@@ -112,28 +140,28 @@ function drawCard(product: Product, icon: HTMLImageElement, family: string) {
   return canvas.toDataURL("image/png");
 }
 
-// Page scroll (in svh) spent on each card while the section is pinned, and the share of the
-// pinned range held still at each end so the first/last card settles before the page moves on.
-const STEP_SVH = 130;
-const DWELL = 0.06;
-const RANGE_SVH = (products.length - 1) * STEP_SVH;
-const progressFor = (index: number) => DWELL + (1 - 2 * DWELL) * (index / (products.length - 1));
-
 /**
- * "Our Offerings": the section pins to the screen and the page scroll rolls the product cards
- * (a React Bits CircularGallery) from the first to the last; then the page continues.
+ * "Our Offerings": desktop keeps the curved CircularGallery and gently auto-rotates
+ * cards on that arc (no scroll-lock / pin). Phones keep the HTML swipe strip.
  */
 export function ProductGallery({ heading, background }: { heading: ReactNode; background: ReactNode }) {
   const router = useRouter();
-  const trackRef = useRef<HTMLDivElement>(null);
   const iconsRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  // The gallery is the section's content, so it outranks decorative WebGL backgrounds for a context slot.
-  const granted = useWebglSlot(useInView(stageRef, "100% 0px"), 10);
+  const desktopStageRef = useRef<HTMLDivElement>(null);
+  const mobileStageRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
+  const inView = useInView(desktopStageRef, "100% 0px");
+  const granted = useWebglSlot(!isMobile && inView, 10);
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [active, setActive] = useState(0);
+  const [selected, setSelected] = useState<{ index: number } | undefined>();
 
   const goEligibility = (product: Product) => {
+    const page = productPageHref(product.slug);
+    if (page) {
+      router.push(page);
+      return;
+    }
     if (product.calculator) selectEligibilityLoan(product.calculator);
     router.push(ELIGIBILITY_URL);
   };
@@ -144,10 +172,21 @@ export function ProductGallery({ heading, background }: { heading: ReactNode; ba
       const root = iconsRef.current;
       if (!root) return;
       const family = getComputedStyle(root).fontFamily;
-      await Promise.all([600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px ${family}`)));
+      // Phones can hang on font loading; don't block card paint forever.
+      await Promise.race([
+        Promise.all(
+          [600, 700, 800].map((weight) =>
+            document.fonts.load(`${weight} 16px ${family}`),
+          ),
+        ),
+        new Promise<void>((resolve) => setTimeout(resolve, 1200)),
+      ]);
+      if (!alive) return;
       const svgs = Array.from(root.querySelectorAll("svg"));
       const icons = await Promise.all(
-        products.map((product, i) => svgImage(svgs[i], (palette[product.slug] ?? palette["personal-loan"]).ink)),
+        products.map((product, i) =>
+          svgImage(svgs[i], (palette[product.slug] ?? palette["personal-loan"]).ink),
+        ),
       );
       if (!alive) return;
       setItems(
@@ -163,46 +202,6 @@ export function ProductGallery({ heading, background }: { heading: ReactNode; ba
     };
   }, []);
 
-  const getProgress = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return 0;
-    const rect = track.getBoundingClientRect();
-    const range = rect.height - window.innerHeight;
-    const raw = range > 0 ? -rect.top / range : 0;
-    return Math.min(1, Math.max(0, (raw - DWELL) / (1 - 2 * DWELL)));
-  }, []);
-
-  /** Page scroll position that shows card `index`. */
-  const cardScrollY = (index: number) => {
-    const track = trackRef.current;
-    if (!track) return window.scrollY;
-    const range = track.offsetHeight - window.innerHeight;
-    return track.getBoundingClientRect().top + window.scrollY + progressFor(index) * range;
-  };
-
-  const scrollToCard = (index: number) => {
-    window.scrollTo({ top: cardScrollY(index), behavior: "smooth" });
-  };
-
-  // Horizontal swipes and drags on the cards scroll the page by the same amount a card step
-  // takes, so the page scroll stays the one source of truth. A swipe never carries the page
-  // past the first or last card.
-  const scrubBy = (cards: number) => {
-    const first = cardScrollY(0);
-    const last = cardScrollY(products.length - 1);
-    const step = (last - first) / (products.length - 1);
-    const y = window.scrollY;
-    let next = y + cards * step;
-    if (cards > 0) next = Math.min(next, Math.max(y, last));
-    else next = Math.max(next, Math.min(y, first));
-    window.scrollTo({ top: next, behavior: "instant" });
-  };
-
-  const settleScrub = (glideCards: number) => {
-    const position = getProgress() * (products.length - 1) + glideCards;
-    scrollToCard(Math.min(products.length - 1, Math.max(0, Math.round(position))));
-  };
-
   // A remounted gallery starts back on the first card.
   const [wasGranted, setWasGranted] = useState(granted);
   if (granted !== wasGranted) {
@@ -212,31 +211,101 @@ export function ProductGallery({ heading, background }: { heading: ReactNode; ba
 
   const current = products[active] ?? products[0];
 
+  const footer = (mobile: boolean) => (
+    <div className="relative flex shrink-0 flex-col items-center gap-3 px-5 pt-3 pb-[clamp(1rem,5svh,3rem)] text-center">
+      <EligibilityLink
+        product={current.calculator}
+        className="group inline-flex items-center gap-3 rounded-full bg-[#1A2B56] py-2 pr-2 pl-6 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(26,43,86,0.28)] transition-colors hover:bg-[#40B5FF] sm:text-base"
+      >
+        Apply Now
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B56] transition-transform group-hover:translate-x-0.5">
+          <Icon name="arrowRight" className="h-4 w-4" />
+        </span>
+      </EligibilityLink>
+      <div className="flex items-center gap-1.5" aria-hidden>
+        {products.map((product, i) => (
+          <button
+            key={product.slug}
+            type="button"
+            aria-label={`Show ${product.title}`}
+            onClick={() => {
+              if (!mobile) {
+                setSelected({ index: i });
+                setActive(i);
+                return;
+              }
+              const scroller = document.querySelector<HTMLElement>(
+                "[data-mobile-offerings]",
+              );
+              const card = scroller?.querySelectorAll<HTMLElement>(
+                "[data-offer-card]",
+              )[i];
+              card?.scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest",
+              });
+              setActive(i);
+            }}
+            className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-[#40B5FF]" : "w-1.5 bg-[#c9d8ec]"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    // data-glide-skip: button-triggered glides hop over the pinned range (lib/smooth-scroll.ts).
-    <div ref={trackRef} data-glide-skip className="relative" style={{ height: `calc(100svh + ${RANGE_SVH}svh)` }}>
-      {/* Hash anchors for deep links that still scroll this section into view. */}
-      {products.map((product, i) => (
-        <span
-          key={product.slug}
-          id={`product-${product.slug}`}
-          className="absolute left-0"
-          style={{ top: `${progressFor(i) * RANGE_SVH}svh` }}
-        />
-      ))}
+    <>
       <div ref={iconsRef} hidden>
         {products.map((product) => (
           <Icon key={product.slug} name={product.icon} />
         ))}
       </div>
 
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
+      {/* Mobile-only strip: always in the DOM so real phones never wait on WebGL/hydration branch. */}
+      <div className="relative md:hidden">
+        {products.map((product) => (
+          <span
+            key={product.slug}
+            id={`product-${product.slug}`}
+            className="absolute left-0 top-0"
+          />
+        ))}
+        <div className="relative flex flex-col">
+          <div className="relative -mt-8 px-5 pt-0">
+            {heading}
+          </div>
+          <MobileOfferingsStrip
+            active={active}
+            onActiveChange={setActive}
+            onSelect={goEligibility}
+            stageRef={mobileStageRef}
+          />
+          {footer(true)}
+        </div>
+      </div>
+
+      {/* Desktop: curved gallery that auto-rotates on the same arc (no scroll pin). */}
+      <div className="relative hidden h-[min(100svh,52rem)] flex-col overflow-hidden md:flex">
+        {products.map((product) => (
+          <span
+            key={product.slug}
+            id={`product-${product.slug}-desktop`}
+            className="absolute left-0 top-0"
+          />
+        ))}
+
         <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_0%,#000_55%,transparent_80%)]">
           {background}
         </div>
-        <div className="relative px-5 pt-[clamp(1.5rem,8svh,5rem)] sm:px-8">{heading}</div>
+        <div className="relative shrink-0 px-5 pt-[clamp(1.5rem,8svh,5rem)] sm:px-8">
+          {heading}
+        </div>
 
-        <div ref={stageRef} className="relative mt-[clamp(0rem,2svh,1.5rem)] min-h-0 flex-1">
+        <div
+          ref={desktopStageRef}
+          className="relative mt-[clamp(0rem,2svh,1.5rem)] min-h-0 w-full flex-1"
+        >
           {items && granted ? (
             <CircularGallery
               items={items}
@@ -253,15 +322,12 @@ export function ProductGallery({ heading, background }: { heading: ReactNode; ba
               font="bold 30px sans-serif"
               showTitles={false}
               scrollEase={0.05}
-              loop={false}
+              loop
               intro={false}
-              getProgress={getProgress}
-              onScrub={scrubBy}
-              onScrubEnd={settleScrub}
               openOnClick={false}
               wheelScroll={false}
-              selectedIndex={undefined}
-              autoScroll={0}
+              selectedIndex={selected}
+              autoScroll={1.1}
               aria-label="Our loan products"
               onActiveChange={setActive}
               onItemClick={(_item: GalleryItem, index: number) => {
@@ -271,25 +337,211 @@ export function ProductGallery({ heading, background }: { heading: ReactNode; ba
           ) : null}
         </div>
 
-        <div className="relative flex flex-col items-center gap-3 px-5 pt-3 pb-[clamp(1rem,5svh,3rem)] text-center">
-          <EligibilityLink
-            product={current.calculator}
-            className="group inline-flex items-center gap-3 rounded-full bg-[#1A2B56] py-2 pr-2 pl-6 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(26,43,86,0.28)] transition-colors hover:bg-[#40B5FF] sm:text-base"
-          >
-            Apply Now
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B56] transition-transform group-hover:translate-x-0.5">
-              <Icon name="arrowRight" className="h-4 w-4" />
-            </span>
-          </EligibilityLink>
-          <div className="flex items-center gap-1.5" aria-hidden>
-            {products.map((product, i) => (
+        {footer(false)}
+      </div>
+    </>
+  );
+}
+
+const MOBILE_AUTO_MS = 2400;
+const MOBILE_SLIDE_MS = 520;
+const MOBILE_LOOP = [...products, ...products];
+
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/** Phone-only offerings carousel: HTML cards (no canvas/WebGL/network assets). */
+function MobileOfferingsStrip({
+  active,
+  onActiveChange,
+  onSelect,
+  stageRef,
+}: {
+  active: number;
+  onActiveChange: (index: number) => void;
+  onSelect: (product: Product) => void;
+  stageRef: RefObject<HTMLDivElement | null>;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef(0);
+  const pauseUntil = useRef(0);
+  const animRef = useRef(0);
+  const animating = useRef(false);
+  const n = products.length;
+
+  const cardLeft = (index: number) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return 0;
+    const card = scroller.querySelectorAll<HTMLElement>("[data-offer-card]")[
+      index
+    ];
+    if (!card) return scroller.scrollLeft;
+    return card.offsetLeft - (scroller.clientWidth - card.offsetWidth) / 2;
+  };
+
+  /** Keep the scroll in the first copy so the next “first” card can always slide in from the right. */
+  const normalizeSlot = (slot: number) => {
+    const scroller = scrollerRef.current;
+    if (!scroller || slot < n) {
+      slotRef.current = slot;
+      onActiveChange(((slot % n) + n) % n);
+      return;
+    }
+    const wrapped = slot - n;
+    scroller.classList.remove("snap-x", "snap-mandatory");
+    scroller.scrollLeft = cardLeft(wrapped);
+    scroller.classList.add("snap-x", "snap-mandatory");
+    slotRef.current = wrapped;
+    onActiveChange(wrapped);
+  };
+
+  const scrollToSlot = (slot: number, instant = false) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const target = cardLeft(slot);
+    cancelAnimationFrame(animRef.current);
+    if (instant) {
+      animating.current = false;
+      scroller.classList.add("snap-x", "snap-mandatory");
+      scroller.scrollLeft = target;
+      normalizeSlot(slot);
+      return;
+    }
+
+    // Snap fights custom easing — turn it off for the glide, restore after.
+    animating.current = true;
+    scroller.classList.remove("snap-x", "snap-mandatory");
+    const start = scroller.scrollLeft;
+    const delta = target - start;
+    const t0 = performance.now();
+    slotRef.current = slot;
+    onActiveChange(slot % n);
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / MOBILE_SLIDE_MS);
+      scroller.scrollLeft = start + delta * easeInOutCubic(t);
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(step);
+        return;
+      }
+      scroller.scrollLeft = target;
+      animating.current = false;
+      normalizeSlot(slot);
+      scroller.classList.add("snap-x", "snap-mandatory");
+    };
+    animRef.current = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    scrollToSlot(0, true);
+    return () => cancelAnimationFrame(animRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- center first card once on mount
+  }, []);
+
+  // Always step forward so the first card follows the last as the next in the loop.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (Date.now() < pauseUntil.current || animating.current) return;
+      const scroller = scrollerRef.current;
+      if (!scroller) return;
+      const rect = scroller.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      scrollToSlot(slotRef.current + 1);
+    }, MOBILE_AUTO_MS);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const bumpPause = () => {
+    pauseUntil.current = Date.now() + MOBILE_AUTO_MS * 2;
+    cancelAnimationFrame(animRef.current);
+    animating.current = false;
+    scrollerRef.current?.classList.add("snap-x", "snap-mandatory");
+  };
+
+  return (
+    <div ref={stageRef} className="relative z-[1] w-full py-1">
+      <div
+        ref={scrollerRef}
+        data-mobile-offerings=""
+        className="flex touch-pan-x touch-pan-y snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-min(34vw,7.75rem))] py-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ WebkitOverflowScrolling: "touch" }}
+        onPointerDown={bumpPause}
+        onTouchStart={bumpPause}
+        onScroll={(event) => {
+          if (animating.current) return;
+          const scroller = event.currentTarget;
+          const cards = [
+            ...scroller.querySelectorAll<HTMLElement>("[data-offer-card]"),
+          ];
+          if (!cards.length) return;
+          const mid = scroller.scrollLeft + scroller.clientWidth / 2;
+          let best = 0;
+          let bestDist = Infinity;
+          cards.forEach((card, index) => {
+            const center = card.offsetLeft + card.offsetWidth / 2;
+            const dist = Math.abs(center - mid);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = index;
+            }
+          });
+          slotRef.current = best;
+          onActiveChange(best % n);
+        }}
+        onPointerUp={() => {
+          // After a manual swipe into the duplicate set, snap back invisibly.
+          if (animating.current) return;
+          if (slotRef.current >= n) normalizeSlot(slotRef.current);
+        }}
+      >
+        {MOBILE_LOOP.map((product, index) => {
+          const tone = palette[product.slug] ?? palette["personal-loan"];
+          const logical = index % n;
+          const isActive = logical === active;
+          const amount = product.maxLimit.replace(/^up to\s*/i, "");
+          return (
+            <button
+              key={`${product.slug}-${index}`}
+              type="button"
+              data-offer-card=""
+              aria-label={`${product.title}, ${product.rate}, ${product.maxLimit}`}
+              aria-current={isActive ? "true" : undefined}
+              onClick={() => onSelect(product)}
+              className={`flex aspect-[312/400] w-[min(68vw,15.5rem)] shrink-0 snap-center touch-pan-x touch-pan-y flex-col items-center rounded-[1.25rem] px-5 pt-8 pb-7 text-center transition-[transform,opacity] duration-300 ${
+                isActive
+                  ? "scale-100 opacity-100"
+                  : "scale-[0.92] opacity-80"
+              }`}
+              style={{
+                background: `linear-gradient(145deg, ${tone.from}, ${tone.to})`,
+                color: tone.ink,
+              }}
+            >
+              <p className="text-[9px] font-semibold tracking-[0.16em] uppercase opacity-60">
+                Interest rate
+              </p>
+              <p className="mt-1 text-[13px] font-semibold">{product.rate}</p>
+              <span className="mt-7 grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full bg-white/45 ring-1 ring-white/80">
+                <Icon name={product.icon} className="h-9 w-9" />
+              </span>
+              <p className="mt-8 text-[1.15rem] leading-tight font-bold tracking-[-0.02em]">
+                {product.title}
+              </p>
               <span
-                key={product.slug}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-[#40B5FF]" : "w-1.5 bg-[#c9d8ec]"}`}
+                aria-hidden
+                className="mt-4 block h-px w-9 bg-current opacity-20"
               />
-            ))}
-          </div>
-        </div>
+              <p className="mt-4 text-[9px] font-semibold tracking-[0.16em] uppercase opacity-60">
+                Up to
+              </p>
+              <p className="mt-1 text-[1.35rem] leading-none font-extrabold tracking-[-0.03em]">
+                {amount}
+              </p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

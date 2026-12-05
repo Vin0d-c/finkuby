@@ -15,10 +15,10 @@ import { ELIGIBILITY_OPTIONS_URL, calculatorProducts } from "@/lib/site";
 const loanOptions = calculatorProducts.filter((p) => p.inPicker);
 
 const fieldClass =
-  "mt-1.5 w-full rounded-2xl border border-[#d5e3f2] bg-[#f8fbfe] px-4 py-3 text-[15px] font-medium text-[#1A2B56] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#9aa8bc] focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/20";
+  "mt-1 w-full rounded-2xl border border-[#d5e3f2] bg-[#f8fbfe] px-4 py-2.5 text-[15px] font-medium text-[#1A2B56] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#9aa8bc] focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/20";
 
 const darkFieldClass =
-  "mt-1.5 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-[15px] font-medium text-white outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-white/45 focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/25";
+  "mt-1 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-[15px] font-medium text-white outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-white/45 focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/25";
 
 export function EligibilityForm() {
   const router = useRouter();
@@ -73,6 +73,7 @@ export function EligibilityForm() {
       loanKey: loanType || "personal",
       income: incomeN,
       emi: emiN,
+      companyName,
     });
     saveEligibilityResult(result);
     window.setTimeout(() => {
@@ -81,7 +82,7 @@ export function EligibilityForm() {
   };
 
   return (
-    <div className="relative mx-auto grid max-w-[1280px] items-start gap-8 px-5 pt-24 pb-8 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-12 lg:pt-28 lg:pb-12">
+    <div className="relative mx-auto grid max-w-[1280px] items-start gap-6 px-5 pt-10 pb-6 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-12 lg:pt-12 lg:pb-8">
       <div className="relative z-10 max-w-xl">
         <Link
           href="/"
@@ -100,11 +101,11 @@ export function EligibilityForm() {
           </span>
         </Link>
 
-        <h1 className="font-agrandir mt-8 text-[clamp(2.1rem,4.5vw,3.35rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-10">
+        <h1 className="font-agrandir mt-5 text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[#1A2B56] sm:mt-6">
           Tell Us What You Need
         </h1>
-        <div className="mt-3 h-1 w-14 rounded-full bg-[#40B5FF]" />
-        <p className="mt-4 max-w-md text-base leading-relaxed text-[#3d4f69] sm:text-lg">
+        <div className="mt-2.5 h-1 w-14 rounded-full bg-[#40B5FF]" />
+        <p className="mt-3 max-w-md text-base leading-relaxed text-[#3d4f69] sm:text-lg">
           Let us know what you&apos;re looking for. Share a few simple details
           about your loan requirements, and we&apos;ll help you find the right
           loan that suits your needs.
@@ -117,8 +118,8 @@ export function EligibilityForm() {
             stepTwoOpen ? "overflow-hidden" : "pb-3"
           }`}
         >
-          <div className="relative z-10 rounded-[2rem] bg-white px-5 pt-5 pb-3 ring-1 ring-[#d5e3f2]/80 sm:px-7 sm:pt-6 sm:pb-4">
-            <div className="grid gap-4">
+          <div className="relative z-10 rounded-[2rem] bg-white px-5 pt-4 pb-2.5 ring-1 ring-[#d5e3f2]/80 sm:px-7 sm:pt-5 sm:pb-3">
+            <div className="grid gap-3">
               <label className="grid">
                 <span className="text-sm font-semibold text-[#1A2B56]">
                   Required loan amount.
@@ -227,14 +228,14 @@ export function EligibilityForm() {
             }`}
           >
             <div className="min-h-0 overflow-hidden">
-              <div className="px-5 pt-5 pb-5 sm:px-7 sm:pt-5 sm:pb-6">
-                <h2 className="font-agrandir text-center text-lg font-bold tracking-[-0.02em] text-white sm:text-xl">
+              <div className="px-5 pt-3.5 pb-4 sm:px-7 sm:pt-4 sm:pb-5">
+                <h2 className="font-agrandir text-center text-base font-bold tracking-[-0.02em] text-white sm:text-lg">
                   Just one quick check!
                 </h2>
 
-                <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                   <label className="grid content-start">
-                    <span className="flex min-h-10 items-end text-sm font-semibold text-white">
+                    <span className="flex min-h-8 items-end text-sm font-semibold text-white">
                       Net Monthly Income{" "}
                       <span className="text-[#64E0E1]">&nbsp;*</span>
                     </span>
@@ -252,7 +253,7 @@ export function EligibilityForm() {
 
                   <div className="relative grid content-start">
                     <label className="grid">
-                      <span className="flex min-h-10 items-end text-sm font-semibold text-white">
+                      <span className="flex min-h-8 items-end text-sm font-semibold text-white">
                         Existing EMI Obligations{" "}
                         <span className="text-[#64E0E1]">&nbsp;*</span>
                       </span>
@@ -275,7 +276,7 @@ export function EligibilityForm() {
                   </div>
 
                   <label className="grid content-start">
-                    <span className="flex min-h-10 items-end text-sm font-semibold text-white">
+                    <span className="flex min-h-8 items-end text-sm font-semibold text-white">
                       Your Company Name{" "}
                       <span className="text-[#64E0E1]">&nbsp;*</span>
                     </span>
@@ -290,7 +291,7 @@ export function EligibilityForm() {
                   </label>
 
                   <label className="grid content-start">
-                    <span className="flex min-h-10 items-end text-sm font-semibold text-white">
+                    <span className="flex min-h-8 items-end text-sm font-semibold text-white">
                       Current Residence Pincode{" "}
                       <span className="text-[#64E0E1]">&nbsp;*</span>
                     </span>
@@ -310,7 +311,7 @@ export function EligibilityForm() {
                   </label>
                 </div>
 
-                <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-dashed border-white/20 bg-white/5 px-3.5 py-3">
+                <label className="mt-3.5 flex cursor-pointer items-start gap-3 rounded-2xl border border-dashed border-white/20 bg-white/5 px-3.5 py-2.5">
                   <input
                     type="checkbox"
                     checked={hasCcObligations}
@@ -353,12 +354,12 @@ export function EligibilityForm() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <button
                     type="button"
                     disabled={submitting}
                     onClick={checkEligibility}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#40B5FF] px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#64E0E1] hover:text-[#1A2B56] disabled:opacity-70 sm:text-base"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#40B5FF] px-7 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#64E0E1] hover:text-[#1A2B56] disabled:opacity-70 sm:text-base"
                   >
                     {submitting ? "Checking…" : "Check My Eligibility"}
                     <Icon name="arrowRight" className="h-5 w-5" />

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Finkuby ripple – preview</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#fff; font-family:system-ui,sans-serif; }
+  .root { --ripple-duration:2.4s; --ripple-step:0.5s; --ripple-peak:#2b8ef0; position:relative; width:420px; aspect-ratio:1/1; }
+  .ring { position:absolute; top:50%; left:50%; width:var(--d); height:var(--d);
+    margin-left:calc(var(--d)/-2); margin-top:calc(var(--d)/-2); border-radius:50%;
+    background-color:var(--base);
+    animation:ripple var(--ripple-duration) ease-in-out infinite backwards;
+    animation-delay:calc(var(--i) * var(--ripple-step)); }
+  @keyframes ripple {
+    0% { background-color:var(--base); }
+    20% { background-color:var(--ripple-peak); }
+    42%,100% { background-color:var(--base); }
+  }
+  .logo { position:absolute; top:50%; left:50%; width:38.8%; height:38.8%;
+    transform:translate(-50%,-50%); border-radius:50%; background:#15285a;
+    display:grid; place-items:center; color:#fff; font-size:13px; opacity:.95; }
+  p { color:#667; font-size:13px; margin-top:24px; text-align:center; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="root">
+      <span class="ring" style="--d:87.8%;--base:#DEEFFB;--i:2"></span>
+      <span class="ring" style="--d:71.5%;--base:#ABD3F3;--i:1"></span>
+      <span class="ring" style="--d:55.1%;--base:#5AA8EB;--i:0"></span>
+      <div class="logo">your logo here</div>
+    </div>
+    <p>Preview: navy disc stands in for your logo file.</p>
+  </div>
+</body>
+</html>

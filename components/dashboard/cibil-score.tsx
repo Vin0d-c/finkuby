@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Icon } from "@/components/ui";
+import { CIBIL_URL } from "@/lib/site";
 
 /** Locked CIBIL score card with unlock CTA. */
 export function CibilScore() {
@@ -59,13 +61,13 @@ export function CibilScore() {
         <p className="mt-1 text-sm text-[#5b6b82]">Unlock to see your score</p>
       </div>
 
-      <button
-        type="button"
+      <Link
+        href={CIBIL_URL}
         className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#40B5FF] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1A2B56]"
       >
         Check Score
         <Icon name="arrowRight" className="h-4 w-4" />
-      </button>
+      </Link>
     </aside>
   );
 }

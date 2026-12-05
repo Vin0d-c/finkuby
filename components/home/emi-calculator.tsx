@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useSpring } from "motion/react";
-import { LoanApplicationForm } from "@/components/loan-application-form";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import Image from "next/image";
+import {
+  motion,
+  MotionConfig,
+  useMotionValueEvent,
+  useSpring,
+} from "motion/react";
+import { EligibilityQuickForm } from "@/components/eligibility/eligibility-quick-form";
 import { Modal } from "@/components/modal";
 import Counter from "@/components/ui/reactbits/Counter";
 import OptionWheel, {
@@ -21,12 +33,30 @@ import {
   calculatorProducts,
   getCalculatorProduct,
   type CalculatorProduct,
+  type CalculatorProductKey,
 } from "@/lib/site";
 
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const rupees = (value: number) => `₹${inr.format(Math.round(value))}`;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
+
+/** Match Tailwind `md` — loan wheel mounts from tablet/laptop up; phones use the dropdown. */
+const DESKTOP_MQ = "(min-width: 768px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP_MQ);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_MQ).matches,
+    () => false,
+  );
+}
 
 function emiFor(principal: number, annualRate: number, years: number) {
   const monthlyRate = annualRate / 12 / 100;
@@ -87,12 +117,15 @@ function DonutChip({
   value,
   dot,
   alt = false,
+  motion = true,
 }: {
   angle: number;
   label: string;
   value: string;
   dot: string;
   alt?: boolean;
+  /** Desktop drift animation; off on mobile. */
+  motion?: boolean;
 }) {
   // The svg is turned -90deg, so a segment angle of 0 points straight up.
   const a = angle - Math.PI / 2;
@@ -105,19 +138,28 @@ function DonutChip({
       }}
     >
       <div
-        className={`donut-chip ${alt ? "donut-chip-alt" : ""} rounded-xl bg-white/90 px-2.5 py-1.5 text-left whitespace-nowrap shadow-[0_10px_24px_rgba(26,43,86,0.14)] ring-1 ring-[#1A2B56]/8 backdrop-blur-sm will-change-transform`}
+        className={`rounded-lg bg-white/95 px-1.5 py-1 text-left whitespace-nowrap shadow-[0_6px_14px_rgba(26,43,86,0.12)] ring-1 ring-[#1A2B56]/8 backdrop-blur-sm md:rounded-xl md:px-2.5 md:py-1.5 md:shadow-[0_10px_24px_rgba(26,43,86,0.14)] ${
+          motion
+            ? `donut-chip will-change-transform ${alt ? "donut-chip-alt" : ""}`
+            : ""
+        }`}
       >
-        <p className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.14em] text-[#5b6b82] uppercase">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
+        <p className="flex items-center gap-1 text-[8px] font-semibold tracking-[0.12em] text-[#5b6b82] uppercase md:gap-1.5 md:text-[9px] md:tracking-[0.14em]">
+          <span
+            className="h-1 w-1 rounded-full md:h-1.5 md:w-1.5"
+            style={{ background: dot }}
+          />
           {label}
         </p>
-        <p className="mt-0.5 text-xs font-bold text-[#1A2B56]">{value}</p>
+        <p className="mt-0.5 text-[10px] font-bold text-[#1A2B56] md:text-xs">
+          {value}
+        </p>
       </div>
     </div>
   );
 }
 
-/** Principal vs. interest ring. The split eases to each new value. */
+/** Principal vs. interest ring. The split eases on desktop; phones update instantly. */
 function EmiDonut({
   interestShare,
   principal,
@@ -127,15 +169,22 @@ function EmiDonut({
   principal: number;
   interest: number;
 }) {
+  const isDesktop = useIsDesktop();
   const spring = useSpring(interestShare, { stiffness: 90, damping: 20, mass: 1 });
   const [shown, setShown] = useState(interestShare);
 
   useEffect(() => {
+    if (!isDesktop) {
+      setShown(interestShare);
+      return;
+    }
     spring.set(interestShare);
-  }, [interestShare, spring]);
-  useMotionValueEvent(spring, "change", setShown);
+  }, [interestShare, spring, isDesktop]);
+  useMotionValueEvent(spring, "change", (value) => {
+    if (isDesktop) setShown(value);
+  });
 
-  const split = clamp(shown, 0, 1) * 2 * Math.PI;
+  const split = clamp(isDesktop ? shown : interestShare, 0, 1) * 2 * Math.PI;
   const segment = (start: number, end: number, color: string) => (
     <path
       d={ringSegment(start, end, RING_OUTER, RING_INNER, RING_GAP)}
@@ -147,7 +196,7 @@ function EmiDonut({
   );
 
   return (
-    <div className="relative h-48 w-48 shrink-0">
+    <div className="relative h-28 w-28 shrink-0 md:h-48 md:w-48">
       <svg
         viewBox="0 0 180 180"
         // Soft halo that follows the ring's shape (not a box shadow).
@@ -165,12 +214,12 @@ function EmiDonut({
           </>
         )}
       </svg>
-      {/* Midpoints of two arcs that fill the circle are always opposite, so the chips never collide. */}
       <DonutChip
         angle={split + (2 * Math.PI - split) / 2}
         label="Principal"
         value={rupees(principal)}
         dot="#40B5FF"
+        motion={isDesktop}
       />
       <DonutChip
         angle={split / 2}
@@ -178,6 +227,7 @@ function EmiDonut({
         value={rupees(interest)}
         dot="#1A2B56"
         alt
+        motion={isDesktop}
       />
     </div>
   );
@@ -197,8 +247,18 @@ const CALC_RINGS = [
       `radial-gradient(circle at 0% 51%, rgba(74,155,242,0.13) ${r}cqh, rgba(20,85,190,0.07) ${r}cqh, transparent calc(${r}cqh + 12px))`,
   ),
 ].join(", ");
+/** Softer wash + rings for phones so the calculator doesn’t feel heavy. */
+const CALC_RINGS_MOBILE = [
+  "radial-gradient(circle at 0% 51%, rgba(37,128,240,0.18) 0, rgba(37,128,240,0) 11cqh)",
+  ...RING_RADII_CQH.map(
+    (r) =>
+      `radial-gradient(circle at 0% 51%, rgba(74,155,242,0.06) ${r}cqh, rgba(20,85,190,0.03) ${r}cqh, transparent calc(${r}cqh + 12px))`,
+  ),
+].join(", ");
 const CALC_WASH =
   "linear-gradient(to right, #b4d6fb 0%, #cfe5fc 30%, #e3effd 55%, #f2f8fe 78%, #ffffff 96%)";
+const CALC_WASH_MOBILE =
+  "linear-gradient(to right, #e8f3fc 0%, #f0f7fd 35%, #f7fbfe 65%, #ffffff 100%)";
 const CALC_WASH_MASK =
   "linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%)";
 
@@ -272,20 +332,20 @@ function SliderRow({
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3 md:gap-4">
         <label
           htmlFor={`${id}-input`}
-          className="text-[13px] font-semibold text-[#1A2B56]"
+          className="text-[11px] font-semibold text-[#1A2B56] md:text-[13px]"
         >
           {label}
         </label>
-        <div className="flex items-center gap-1.5">
-          <input
-            id={`${id}-input`}
-            type="text"
-            inputMode="decimal"
+        <div className="flex items-center gap-1 md:gap-1.5">
+        <input
+          id={`${id}-input`}
+          type="text"
+          inputMode="decimal"
             ref={inputRef}
-            value={draft ?? display(value)}
+          value={draft ?? display(value)}
             onFocus={() => setDraft(boxed ? groupDigits(String(value)) : String(value))}
             onChange={(event) => {
               const raw = event.target.value;
@@ -294,22 +354,22 @@ function SliderRow({
               caretDigits.current = raw.slice(0, caret).replace(/\D/g, "").length;
               setDraft(groupDigits(raw));
             }}
-            onBlur={() => {
+          onBlur={() => {
               // An emptied field keeps the old value instead of snapping to the minimum.
               const parsed = draft?.trim() ? parse(draft) : NaN;
-              if (!Number.isNaN(parsed)) onChange(clamp(parsed, min, max));
-              setDraft(null);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.currentTarget.blur();
-            }}
+            if (!Number.isNaN(parsed)) onChange(clamp(parsed, min, max));
+            setDraft(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }}
             title={
               boxed
                 ? `Type an amount between ${display(min)} and ${display(max)}`
                 : "Click to edit"
             }
-            className={`w-[9.5rem] cursor-text rounded-lg border bg-transparent text-right text-[15px] font-bold text-[#1A2B56] outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#40B5FF] hover:bg-white/70 focus:border-[#40B5FF] focus:bg-white focus:shadow-[0_0_0_3px_rgba(64,181,255,0.18)] ${
-              boxed ? "px-2.5 py-1.5" : "px-1 py-2"
+            className={`w-[7.25rem] cursor-text rounded-lg border bg-transparent text-right text-[13px] font-bold text-[#1A2B56] outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#40B5FF] hover:bg-white/70 focus:border-[#40B5FF] focus:bg-white focus:shadow-[0_0_0_3px_rgba(64,181,255,0.18)] md:w-[9.5rem] md:text-[15px] ${
+              boxed ? "px-2 py-1 md:px-2.5 md:py-1.5" : "px-1 py-1 md:py-2"
             } ${
               draft != null
                 ? "border-[#40B5FF] bg-white shadow-[0_0_0_3px_rgba(64,181,255,0.18)]"
@@ -330,9 +390,9 @@ function SliderRow({
               input.focus();
               input.select();
             }}
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#40B5FF] transition-colors hover:bg-[#40B5FF]/12 hover:text-[#1A2B56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#40B5FF]"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#40B5FF] transition-colors hover:bg-[#40B5FF]/12 hover:text-[#1A2B56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#40B5FF] md:h-7 md:w-7"
           >
-            <PencilIcon className="h-3.5 w-3.5" />
+            <PencilIcon className="h-3 w-3 md:h-3.5 md:w-3.5" />
           </button>
         </div>
       </div>
@@ -344,10 +404,10 @@ function SliderRow({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="finkuby-range mt-4 w-full"
+        className="finkuby-range mt-2 w-full md:mt-4"
         style={{ ["--fill" as string]: `${percent}%` }}
       />
-      <div className="mt-2.5 flex justify-between text-[11px] font-medium text-[#5b6b82]">
+      <div className="mt-1 flex justify-between text-[10px] font-medium text-[#5b6b82] md:mt-2.5 md:text-[11px]">
         {ticks.map((tick) => (
           <span key={tick}>{tick}</span>
         ))}
@@ -356,19 +416,27 @@ function SliderRow({
   );
 }
 
-export function EmiCalculator() {
-  const [product, setProduct] = useState<CalculatorProduct>(
-    calculatorProducts[0],
-  );
-  const [amount, setAmount] = useState(product.defaultAmount);
-  const [rate, setRate] = useState(product.minRate);
-  const [tenure, setTenure] = useState(product.defaultTenure);
+export function EmiCalculator({
+  heading,
+  productKey,
+}: {
+  /** When set, uses the solid agrandir title style (e.g. product pages). */
+  heading?: string;
+  /** Prefill the calculator with this product (product landing pages). */
+  productKey?: CalculatorProductKey;
+} = {}) {
+  const isDesktop = useIsDesktop();
+  const initial = getCalculatorProduct(productKey);
+  const [product, setProduct] = useState<CalculatorProduct>(initial);
+  const [amount, setAmount] = useState(initial.defaultAmount);
+  const [rate, setRate] = useState(initial.minRate);
+  const [tenure, setTenure] = useState(initial.defaultTenure);
   const [applying, setApplying] = useState(false);
   // A pick made outside the wheel (the <select>, an Apply Now link) remounts the wheel at
   // that product. Picks made by the wheel itself, including its auto-roll, never remount
   // it, so its slide animation plays uninterrupted. `anchor` is the externally picked
   // product, kept in the wheel's list even if it isn't normally a picker item.
-  const [wheel, setWheel] = useState({ epoch: 0, anchor: calculatorProducts[0].key });
+  const [wheel, setWheel] = useState({ epoch: 0, anchor: initial.key });
 
   // Auto-roll paused for now; keep the stop helpers so it can be re-enabled later.
   const [autoRoll, setAutoRoll] = useState(false);
@@ -414,8 +482,14 @@ export function EmiCalculator() {
   };
   const chooseLoanFromMenu = (key: string) => {
     setLoanMenuOpen(false);
+    if (key === product.key) return;
+    // Mobile has no wheel — jump the product. Desktop eases the live wheel.
+    if (!isDesktop || !wheelRef.current) {
+      chooseExternal(key);
+      return;
+    }
     const n = pickerProducts.length;
-    if (n < 1 || key === product.key) return;
+    if (n < 1) return;
     const i = Math.max(
       0,
       pickerProducts.findIndex((item) => item.key === product.key),
@@ -427,7 +501,7 @@ export function EmiCalculator() {
       if (delta > n / 2) delta -= n;
       else if (delta < -n / 2) delta += n;
     }
-    wheelRef.current?.step(delta);
+    wheelRef.current.step(delta);
   };
 
   useEffect(() => {
@@ -457,127 +531,181 @@ export function EmiCalculator() {
   return (
     <section
       id="calculator"
-      className="relative overflow-hidden bg-white pt-20 pb-32 text-[#1A2B56] sm:pt-24 sm:pb-44"
+      className="relative overflow-hidden bg-white pt-6 pb-16 text-[#1A2B56] md:pt-20 md:pb-44"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 [container-type:size]"
       >
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 md:hidden"
+          style={{
+            background: CALC_WASH_MOBILE,
+            maskImage: CALC_WASH_MASK,
+            WebkitMaskImage: CALC_WASH_MASK,
+          }}
+        />
+        <div
+          className="absolute inset-0 hidden md:block"
           style={{
             background: CALC_WASH,
             maskImage: CALC_WASH_MASK,
             WebkitMaskImage: CALC_WASH_MASK,
           }}
         />
-        <div className="absolute inset-0" style={{ background: CALC_RINGS }} />
+        <div
+          className="absolute inset-0 md:hidden"
+          style={{ background: CALC_RINGS_MOBILE }}
+        />
+        <div
+          className="absolute inset-0 hidden md:block"
+          style={{ background: CALC_RINGS }}
+        />
       </div>
       <div className="relative mx-auto max-w-[1480px] px-5 sm:px-8 lg:px-10">
-        <div className="[&_h2]:mt-0 [&_h2]:font-light [&_h2]:tracking-[-0.02em] [&>div]:max-w-none md:[&_h2]:whitespace-nowrap">
-          <SectionHeading
-            title="Choose Your Loan. Plan Your EMI."
-            accent="Apply"
-            accentClass="bg-[linear-gradient(180deg,#64E0E1_0%,#64E0E1_55%,#1A2B56_100%)] bg-clip-text text-transparent"
-          />
-        </div>
+        {heading ? (
+          <h2 className="font-agrandir text-center text-[clamp(1.85rem,4vw,3.25rem)] leading-[1.12] font-bold tracking-[-0.03em] text-[#1A2B56]">
+            {heading}
+          </h2>
+        ) : (
+          <div className="[&_h2]:mt-0 [&_h2]:text-[clamp(1.45rem,5.5vw,2rem)] [&_h2]:font-light [&_h2]:tracking-[-0.02em] [&>div]:max-w-none md:[&_h2]:whitespace-nowrap md:[&_h2]:text-[clamp(2rem,4vw,3.25rem)]">
+            <SectionHeading
+              title="Choose Your Loan. Plan Your EMI."
+              accent="Apply"
+              accentClass="bg-[linear-gradient(180deg,#40B5FF_0%,#40B5FF_55%,#1A2B56_100%)] bg-clip-text text-transparent"
+            />
+          </div>
+        )}
 
         <div
-          className="relative mt-20"
+          className="relative mt-6 md:mt-16"
           onPointerDownCapture={stopAutoRoll}
           onKeyDownCapture={stopAutoRoll}
           onInputCapture={stopAutoRoll}
         >
-          <div
-            onPointerEnter={stopAutoRoll}
-            onWheel={stopAutoRoll}
-            className="relative z-20 h-[22rem] sm:h-[26rem] lg:absolute lg:-inset-y-24 lg:-left-10 lg:h-auto lg:w-[calc((100%-8rem)/3+2.5rem)] lg:py-24 lg:pl-10"
-            style={{
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%)",
-            }}
-          >
-            {/* White capsule behind the focused loan; up/down arrows step the wheel. */}
+          {/* Loan wheel: tablet/desktop — phones use the title dropdown below. */}
+          {isDesktop ? (
+            <div
+              onPointerEnter={stopAutoRoll}
+              onWheel={stopAutoRoll}
+              className="relative z-20 h-[26rem] lg:absolute lg:-inset-y-24 lg:-left-28 lg:h-auto lg:w-[calc((100%-8rem)/3+2.5rem)] lg:py-24 lg:pl-10"
+              style={{
+                maskImage:
+                  "linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%)",
+              }}
+            >
+              {/* Light-blue capsule behind the focused loan; up/down arrows step the wheel. */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-6 left-7 z-[5] h-[3.35rem] -translate-y-1/2 rounded-full border-2 border-[#1A2B56] bg-[#c8e9ff] lg:right-10 lg:left-12"
+              />
+              <div className="absolute top-1/2 right-8 z-20 flex -translate-y-1/2 flex-col items-center lg:right-12">
+                <button
+                  type="button"
+                  aria-label="Show previous loan"
+                  onClick={() => stepWheel(-1)}
+                  className="flex h-5 w-8 items-center justify-center text-[#1A2B56] transition-colors hover:text-[#40B5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56]"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    aria-hidden
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12.5 10 7.5 15 12.5" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Show next loan"
+                  onClick={() => stepWheel(1)}
+                  className="flex h-5 w-8 items-center justify-center text-[#1A2B56] transition-colors hover:text-[#40B5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56]"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    aria-hidden
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 7.5 10 12.5 15 7.5" />
+                  </svg>
+                </button>
+              </div>
+              <OptionWheel
+                ref={wheelRef}
+                key={wheel.epoch}
+                // Listed twice so the looping wheel has enough rows to show three faded
+                // neighbours on both sides of the selection.
+                items={[...pickerProducts, ...pickerProducts].map(
+                  (item) => item.label,
+                )}
+                defaultSelected={Math.max(
+                  0,
+                  pickerProducts.findIndex((item) => item.key === product.key),
+                )}
+                onChange={(index) => {
+                  const picked = pickerProducts[index % pickerProducts.length];
+                  if (!picked || picked.key === product.key) return;
+                  choose(picked.key);
+                }}
+                fontSize={1.5}
+                spacing={1.62}
+                curve={1}
+                tilt={8}
+                blur={1.6}
+                fade={0.25}
+                minOpacity={0}
+                inset={28}
+                loop
+                autoAdvance={autoRoll ? 1000 : 0}
+                textColor="rgba(26,43,86,0.45)"
+                activeColor="#1A2B56"
+                className="relative z-10 font-sans !overflow-visible [&_[role=option]]:!font-medium [&_[role=option]]:!normal-case [&_[role=option]]:tracking-normal [&_[role=option][aria-selected=true]]:!font-semibold"
+              />
+            </div>
+          ) : null}
+          {/* Outside the masked wheel so the arrow isn't clipped. */}
+          {isDesktop ? (
             <div
               aria-hidden
-              className="pointer-events-none absolute top-1/2 right-6 left-5 z-[5] h-[3.35rem] -translate-y-1/2 rounded-full border-2 border-[#1A2B56] bg-white sm:left-7 lg:right-10 lg:left-12"
-            />
-            <div className="absolute top-1/2 right-7 z-20 flex -translate-y-1/2 flex-col items-center sm:right-8 lg:right-12">
-              <button
-                type="button"
-                aria-label="Show previous loan"
-                onClick={() => stepWheel(-1)}
-                className="flex h-5 w-8 items-center justify-center text-[#1A2B56] transition-colors hover:text-[#40B5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56]"
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  aria-hidden
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+              className="pointer-events-none absolute top-1/2 left-[calc((100%-4rem)/3-6.5rem)] z-30 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
+            >
+              <MotionConfig reducedMotion="never">
+                <motion.div
+                  animate={{ x: [0, 12, 0] }}
+                  transition={{
+                    duration: 1.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                 >
-                  <path d="M5 12.5 10 7.5 15 12.5" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                aria-label="Show next loan"
-                onClick={() => stepWheel(1)}
-                className="flex h-5 w-8 items-center justify-center text-[#1A2B56] transition-colors hover:text-[#40B5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56]"
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  aria-hidden
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 7.5 10 12.5 15 7.5" />
-                </svg>
-              </button>
+                  <Image
+                    src="/arr.png"
+                    alt=""
+                    width={220}
+                    height={220}
+                    unoptimized
+                    draggable={false}
+                    className="block h-auto w-[3.25rem] drop-shadow-[0_8px_16px_rgba(26,43,86,0.18)] xl:w-[3.85rem]"
+                  />
+                </motion.div>
+              </MotionConfig>
             </div>
-            <OptionWheel
-              ref={wheelRef}
-              key={wheel.epoch}
-              // Listed twice so the looping wheel has enough rows to show three faded
-              // neighbours on both sides of the selection.
-              items={[...pickerProducts, ...pickerProducts].map((item) => item.label)}
-              defaultSelected={Math.max(
-                0,
-                pickerProducts.findIndex((item) => item.key === product.key),
-              )}
-              onChange={(index) => {
-                const picked = pickerProducts[index % pickerProducts.length];
-                if (!picked || picked.key === product.key) return;
-                choose(picked.key);
-              }}
-              fontSize={1.5}
-              spacing={1.62}
-              curve={1}
-              tilt={8}
-              blur={1.6}
-              fade={0.25}
-              minOpacity={0}
-              inset={28}
-              loop
-              autoAdvance={autoRoll ? 1000 : 0}
-              textColor="rgba(26,43,86,0.45)"
-              activeColor="#1A2B56"
-              className="relative z-10 font-sans !overflow-visible [&_[role=option]]:!font-medium [&_[role=option]]:!normal-case [&_[role=option]]:tracking-normal [&_[role=option][aria-selected=true]]:!font-semibold"
-            />
-          </div>
-          <div className="relative z-10 grid items-stretch gap-y-12 lg:grid-cols-3 lg:gap-x-16">
+          ) : null}
+          <div className="relative grid items-stretch gap-y-7 md:gap-y-12 lg:grid-cols-3 lg:gap-x-16">
             <div className="hidden lg:block" aria-hidden />
 
-            <div className="flex flex-col justify-center py-2 lg:translate-y-20">
+            <div className="flex flex-col justify-center py-0 md:py-2 lg:translate-y-16">
               <label className="sr-only">
                 <span className="text-[11px] font-semibold tracking-[0.16em] text-[#8b95a6] uppercase">
                   Loan product
@@ -596,8 +724,8 @@ export function EmiCalculator() {
               </label>
 
               <div>
-                <div ref={loanMenuRef} className="relative -mt-4 mb-8 flex justify-center">
-                  <h3 className="flex items-center justify-center gap-1.5 text-center text-xl font-extrabold tracking-tight text-[#1A2B56] sm:text-2xl">
+                <div ref={loanMenuRef} className="relative mb-4 flex justify-center md:-mt-4 md:mb-8">
+                  <h3 className="flex items-center justify-center gap-1.5 text-center text-lg font-extrabold tracking-tight text-[#1A2B56] md:text-2xl">
                     <span>{product.label}</span>
                     <button
                       type="button"
@@ -605,12 +733,12 @@ export function EmiCalculator() {
                       aria-haspopup="listbox"
                       aria-expanded={loanMenuOpen}
                       onClick={() => setLoanMenuOpen((open) => !open)}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#1A2B56] transition-colors hover:bg-[#1A2B56]/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56]"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#1A2B56] transition-colors hover:bg-[#1A2B56]/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A2B56] md:h-8 md:w-8"
                     >
                       <svg
                         viewBox="0 0 20 20"
                         aria-hidden
-                        className={`h-4 w-4 transition-transform ${loanMenuOpen ? "rotate-180" : ""}`}
+                        className={`h-3.5 w-3.5 transition-transform md:h-4 md:w-4 ${loanMenuOpen ? "rotate-180" : ""}`}
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2.25"
@@ -648,34 +776,34 @@ export function EmiCalculator() {
                     </ul>
                   ) : null}
                 </div>
-                <div className="grid gap-8">
-                  <SliderRow
-                    label="Loan Amount"
+                <div className="mx-auto grid w-full max-w-[18.5rem] gap-3.5 md:mx-0 md:max-w-none md:gap-8">
+              <SliderRow
+                label="Loan Amount"
                     boxed
-                    value={amount}
-                    min={CALC_MIN_AMOUNT}
-                    max={CALC_MAX_AMOUNT}
-                    step={CALC_AMOUNT_STEP}
-                    display={rupees}
-                    parse={(raw) => Number(raw.replace(/[^0-9]/g, ""))}
-                    onChange={setAmount}
-                    ticks={[
-                      compactAmount(CALC_MIN_AMOUNT),
-                      compactAmount(CALC_MAX_AMOUNT),
-                    ]}
-                  />
-                  <SliderRow
-                    label="Interest Rate (% p.a.)"
-                    value={rate}
-                    min={product.minRate}
-                    max={CALC_MAX_RATE}
-                    step={0.01}
-                    display={(value) => `${value.toFixed(2)}%`}
-                    parse={(raw) =>
-                      Math.round(parseFloat(raw.replace(/[^0-9.]/g, "")) * 100) /
-                      100
-                    }
-                    onChange={setRate}
+                value={amount}
+                min={CALC_MIN_AMOUNT}
+                max={CALC_MAX_AMOUNT}
+                step={CALC_AMOUNT_STEP}
+                display={rupees}
+                parse={(raw) => Number(raw.replace(/[^0-9]/g, ""))}
+                onChange={setAmount}
+                ticks={[
+                  compactAmount(CALC_MIN_AMOUNT),
+                  compactAmount(CALC_MAX_AMOUNT),
+                ]}
+              />
+              <SliderRow
+                label="Interest Rate (% p.a.)"
+                value={rate}
+                min={product.minRate}
+                max={CALC_MAX_RATE}
+                step={0.01}
+                display={(value) => `${value.toFixed(2)}%`}
+                parse={(raw) =>
+                  Math.round(parseFloat(raw.replace(/[^0-9.]/g, "")) * 100) /
+                  100
+                }
+                onChange={setRate}
                     ticks={[`${product.minRate}%`, `${CALC_MAX_RATE}%`]}
                   />
                   <SliderRow
@@ -696,14 +824,14 @@ export function EmiCalculator() {
             </div>
 
             <div
-              className="flex flex-col items-center justify-start pt-[18px] pb-2 text-center lg:translate-y-20"
+              className="flex flex-col items-center justify-start px-3 pt-3 pb-2 text-center md:px-0 md:pt-[18px] md:pb-2 lg:translate-y-16"
               aria-live="polite"
             >
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#5b6b82] uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.16em] text-[#5b6b82] uppercase md:text-[11px]">
                 Estimated Instalment
               </p>
-              <p className="mt-3 flex items-baseline justify-center gap-1.5 text-[#1A2B56]">
-                <span className="text-[clamp(2.1rem,2.9vw,2.65rem)] leading-none font-black tracking-[-0.04em]">
+              <p className="mt-1.5 flex items-baseline justify-center gap-1.5 text-[#1A2B56] md:mt-3">
+                <span className="text-[clamp(1.65rem,6vw,2.1rem)] leading-none font-black tracking-[-0.04em] md:text-[clamp(2.1rem,2.9vw,2.65rem)]">
                   <Counter
                     value={Math.round(emi)}
                     locale="en-IN"
@@ -716,42 +844,42 @@ export function EmiCalculator() {
                     intro={false}
                   />
                 </span>
-                <span className="text-sm font-semibold text-[#5b6b82]">/mo</span>
+                <span className="text-xs font-semibold text-[#5b6b82] md:text-sm">/mo</span>
               </p>
 
-              <div className="mt-8 flex items-end justify-center gap-7">
+              <div className="mt-5 flex items-center justify-center gap-5 pl-6 md:mt-8 md:items-end md:gap-7 md:pl-0">
                 <EmiDonut
                   interestShare={interestShare}
                   principal={amount}
                   interest={interest}
                 />
 
-                <dl className="grid gap-4 text-left">
+                <dl className="grid gap-3 text-left md:gap-4">
                   <div>
-                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#5b6b82] uppercase">
+                    <dt className="text-[9px] font-semibold tracking-[0.14em] text-[#5b6b82] uppercase md:text-[10px]">
                       Total Payable
                     </dt>
-                    <dd className="mt-1 text-sm font-bold text-[#1A2B56]">
+                    <dd className="mt-0.5 text-[13px] font-bold text-[#1A2B56] md:mt-1 md:text-sm">
                       {rupees(total)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-[#5b6b82] uppercase">
+                    <dt className="text-[9px] font-semibold tracking-[0.14em] text-[#5b6b82] uppercase md:text-[10px]">
                       Repayment Period
                     </dt>
-                    <dd className="mt-1 text-sm font-bold whitespace-nowrap text-[#1A2B56]">
+                    <dd className="mt-0.5 text-[13px] font-bold whitespace-nowrap text-[#1A2B56] md:mt-1 md:text-sm">
                       {months} Installments
                     </dd>
                   </div>
                 </dl>
               </div>
-            </div>
+                </div>
 
-            <div className="flex justify-center lg:col-span-2 lg:col-start-2 lg:mt-16 lg:translate-y-10 lg:pl-20">
+            <div className="flex justify-center lg:col-start-2 lg:mt-9 lg:translate-y-6">
               <button
                 type="button"
                 onClick={() => setApplying(true)}
-                className="w-56 rounded-full bg-[#1A2B56] px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A2B56]"
+                className="w-52 rounded-full bg-[#1A2B56] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1A2B56] md:w-56 md:px-6 md:py-3.5 md:text-[15px]"
               >
                 Apply for this Loan
               </button>
@@ -764,16 +892,14 @@ export function EmiCalculator() {
         open={applying}
         onClose={() => setApplying(false)}
         labelledBy="loan-form-title"
+        bare
       >
-        <LoanApplicationForm
-          request={{
-            productLabel: product.label,
-            sheetType: product.sheetType,
-            amount,
-            tenureYears: tenure,
-            rate,
-          }}
-          onDone={() => setApplying(false)}
+        <EligibilityQuickForm
+          key={product.key}
+          titleId="loan-form-title"
+          title="Apply Instantly"
+          defaultLoanType={product.key}
+          onClose={() => setApplying(false)}
         />
       </Modal>
     </section>

@@ -1,0 +1,83 @@
+/*
+ * Finkuby concentric-ring ripple.
+ * Geometry is taken from the original artwork (515px canvas):
+ *   logo disc  Ø200  → 38.8%
+ *   ring 1     Ø284  → 55.1%   #5AA8EB
+ *   ring 2     Ø368  → 71.5%   #ABD3F3
+ *   ring 3     Ø452  → 87.8%   #DEEFFB
+ * Only background-color is animated — no transform, scale, opacity, glow or shadow.
+ */
+
+.root {
+  /* Animation tuning */
+  --ripple-duration: 2.4s;  /* one full loop, inner → outer → restart */
+  --ripple-step: 0.5s;      /* delay between neighbouring rings */
+  --ripple-peak: #2b8ef0;   /* the brighter, vibrant blue that travels */
+
+  position: relative;
+  width: var(--size, 420px);
+  aspect-ratio: 1 / 1;
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc(var(--d) / -2);
+  border-radius: 50%;
+  background-color: var(--base);
+
+  animation-name: ripple;
+  animation-duration: var(--ripple-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  /* ring index 0 = innermost; each ring starts one step after the previous */
+  animation-delay: calc(var(--i) * var(--ripple-step));
+  animation-fill-mode: backwards;
+}
+
+/*
+ * Each ring: base → peak → base, inside the first ~42% of the loop.
+ * Rise (0.48s) is longer than the step (0.5s) minus fall overlap, so ring N is
+ * still fading back while ring N+1 is lighting up → fluid, overlapping hand-off.
+ * After the outermost ring settles there is a short rest, then ring 1 lights again.
+ */
+@keyframes ripple {
+  0% {
+    background-color: var(--base);
+  }
+  20% {
+    background-color: var(--ripple-peak);
+  }
+  42%,
+  100% {
+    background-color: var(--base);
+  }
+}
+
+.logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38.8%;
+  height: 38.8%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Field, FormSuccess, fieldInput } from "@/components/modal";
+import { Icon } from "@/components/ui";
 import Stepper, { Step } from "@/components/ui/reactbits/Stepper";
 import { submitLead } from "@/lib/leads";
 import { contact } from "@/lib/site";
@@ -34,9 +35,9 @@ type Values = typeof emptyValues;
 
 const STEPS = 3;
 const secondaryButton =
-  "rounded-full border border-[#d6e0ee] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#3d4f69] transition-colors hover:border-[#1A2B56] hover:text-[#1A2B56]";
+  "rounded-xl border border-[#d5e3f2] bg-white px-5 py-3 text-sm font-semibold text-[#1A2B56] transition-colors hover:border-[#40B5FF] hover:bg-[#eaf6ff]";
 const primaryButton =
-  "flex-1 rounded-full bg-[#1A2B56] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_28px_rgba(26,43,86,0.28)] transition-colors hover:bg-[#1A2B56] disabled:cursor-not-allowed disabled:bg-[#8b95a6]";
+  "inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#40B5FF] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#64E0E1] hover:text-[#1A2B56] disabled:cursor-not-allowed disabled:opacity-70";
 
 export function LoanApplicationForm({
   request,
@@ -138,11 +139,11 @@ export function LoanApplicationForm({
     <div>
       <h3
         id="loan-form-title"
-        className="pr-10 text-2xl font-black tracking-tight text-[#1A2B56]"
+        className="pr-10 text-sm font-bold text-[#1A2B56]"
       >
         Submit Loan Request
       </h3>
-      <p className="mt-1 text-sm text-[#5b6b82]">
+      <p className="mt-1 text-sm text-[#8b95a6]">
         Applying for:{" "}
         <span className="font-semibold text-[#1A2B56]">
           {formatLakhs(request.amount)} {request.productLabel}
@@ -150,7 +151,7 @@ export function LoanApplicationForm({
         · {request.tenureYears} {request.tenureYears === 1 ? "year" : "years"}
       </p>
 
-      <form ref={formRef} onSubmit={onSubmit} className="mt-6">
+      <form ref={formRef} onSubmit={onSubmit} className="mt-5">
         <Stepper
           step={step}
           onStepChange={setStep}
@@ -158,7 +159,7 @@ export function LoanApplicationForm({
           linear
           disableStepIndicators
           theme="light"
-          accentColor="#1A2B56"
+          accentColor="#40B5FF"
           frame={false}
           width="100%"
           transition="fade"
@@ -166,7 +167,7 @@ export function LoanApplicationForm({
           <Step title="Loan & work">
             <div className="grid gap-4">
               <fieldset>
-                <legend className="mb-1.5 text-xs font-semibold tracking-wide text-[#3d4f69]">
+                <legend className="mb-1.5 text-sm font-semibold text-[#1A2B56]">
                   Employment Status
                 </legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -178,8 +179,8 @@ export function LoanApplicationForm({
                       onClick={() => setEmployment(option)}
                       className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
                         employment === option
-                          ? "border-[#1A2B56] bg-[#1A2B56] text-white"
-                          : "border-[#d6e0ee] bg-white text-[#3d4f69] hover:border-[#40B5FF]"
+                          ? "border-[#40B5FF] bg-[#40B5FF] text-white"
+                          : "border-[#d5e3f2] bg-white text-[#1A2B56] hover:border-[#40B5FF] hover:bg-[#eaf6ff]"
                       }`}
                     >
                       {option}
@@ -320,10 +321,10 @@ export function LoanApplicationForm({
           </Step>
 
           <Step title="Review">
-            <dl className="grid gap-2 rounded-2xl bg-[#f3f7fc] p-4 text-sm">
+            <dl className="grid gap-2 rounded-xl border border-[#d5e3f2] bg-[#eaf6ff] p-4 text-sm">
               {review.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4">
-                  <dt className="text-[#5b6b82]">{label}</dt>
+                  <dt className="text-[#8b95a6]">{label}</dt>
                   <dd className="text-right font-semibold break-words text-[#1A2B56]">
                     {value || "—"}
                   </dd>
@@ -370,7 +371,17 @@ export function LoanApplicationForm({
                 : "Confirm"}
           </button>
         </div>
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-[#8b95a6]">
+        <div className="relative mt-4 pt-1 text-center">
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#e3eaf4]"
+          />
+          <span className="relative inline-flex bg-white px-2 text-[#40B5FF]">
+            <Icon name="shield" className="h-4 w-4" />
+          </span>
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-[#8b95a6]">
+          <Icon name="lock" className="h-3.5 w-3.5" />
           By submitting, you agree to be contacted by Finkuby about your loan
           request.
         </p>

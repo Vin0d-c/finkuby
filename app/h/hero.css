@@ -1,0 +1,32 @@
+/* Coin geometry from uiux_fin_h — scoped so the main landing .hero-coin stays unchanged. */
+.h-hero-stage .hero-coin {
+  --coin-w: 128px;
+  --coin-left: 0.09;
+  --w: 100cqw;
+  --h: 100cqh;
+  --cx: calc(35 / 188 * var(--w) - 9381 / 235000 * var(--h) * var(--h) / var(--w));
+  --cy: calc(2607 / 9400 * var(--h) - 25 / 47 * var(--w) * var(--w) / var(--h));
+  --r: hypot(var(--cx), var(--cy) - 16 / 25 * var(--h));
+  --x: calc(var(--coin-left) * var(--w) + var(--coin-w) / 2);
+  --d: calc(var(--x) - var(--cx));
+  --y: calc(var(--cy) + var(--r) - var(--d) * var(--d) / (2 * var(--r)));
+  position: absolute;
+  left: calc(var(--coin-left) * var(--w));
+  right: auto;
+  top: calc(var(--y) - var(--coin-w) * 168 / 360);
+  transform: none;
+}
+.h-hero-stage .hero-coin img {
+  width: var(--coin-w);
+}
+@media (min-width: 640px) {
+  .h-hero-stage .hero-coin {
+    --coin-w: 158px;
+  }
+}
+@media (min-width: 1024px) {
+  .h-hero-stage .hero-coin {
+    --coin-w: 182px;
+    --coin-left: 0.12;
+  }
+}

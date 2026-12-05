@@ -13,7 +13,7 @@ export function Stats() {
   return (
     <section
       aria-label="Finkuby at a glance"
-      className="bg-[linear-gradient(180deg,#fff,#eaf3fd_60%,#fff)] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:pt-36 lg:pb-48"
+      className="hidden bg-[linear-gradient(180deg,#fff,#eaf3fd_60%,#fff)] px-5 py-12 sm:px-8 sm:py-16 md:block lg:px-12 lg:pt-36 lg:pb-48"
     >
       <div className="glass-host relative mx-auto max-w-[1280px] rounded-[2rem] shadow-[0_0_24px_rgba(64,181,255,0.45),0_0_72px_rgba(64,181,255,0.45),0_0_180px_rgba(64,181,255,0.35)] ring-1 ring-[#7ab8fa]">
         <GlassSurface

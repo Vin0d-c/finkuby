@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { TeamBounce } from "@/components/about/team-bounce";
-import FoldText from "@/components/ui/reactbits/FoldText";
-import { InnerHero, PageShell } from "@/components/page-shell";
+import { PageShell } from "@/components/page-shell";
 import {
   ArrowUpRight,
   Eyebrow,
@@ -11,7 +10,6 @@ import {
   LinkedInIcon,
   SectionHeading,
   highlight,
-  highlightOnDark,
   primaryButtonIcon,
 } from "@/components/ui";
 import { aboutValues, leaders, mission, vision } from "@/lib/site";
@@ -34,60 +32,104 @@ export const metadata: Metadata = {
   openGraph: { url: "/about" },
 };
 
+/** Swirling dotted wreath around the About hero mark (blue). */
+function LogoDotSpiral() {
+  const arms = 14;
+  const dotsPerArm = 9;
+  const dots: { cx: number; cy: number; r: number; key: string }[] = [];
+  for (let a = 0; a < arms; a++) {
+    const base = (a / arms) * Math.PI * 2;
+    for (let d = 0; d < dotsPerArm; d++) {
+      const t = d / (dotsPerArm - 1);
+      // Keep a clear hole for the logo; trail outward in a soft spiral.
+      const radius = 30 + t * 18;
+      const angle = base + t * 1.15;
+      dots.push({
+        cx: 50 + radius * Math.cos(angle),
+        cy: 50 + radius * Math.sin(angle),
+        r: 1.55 - t * 0.85,
+        key: `${a}-${d}`,
+      });
+    }
+  }
+
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 100 100"
+      className="pointer-events-none absolute inset-0 h-full w-full animate-[hero-orbit-spin_48s_linear_infinite_reverse] text-[#40B5FF]"
+    >
+      {dots.map((dot) => (
+        <circle
+          key={dot.key}
+          cx={dot.cx}
+          cy={dot.cy}
+          r={Math.max(0.35, dot.r)}
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+}
+
 export default function AboutPage() {
   return (
     <PageShell>
-      <InnerHero>
-        <div>
-          <Eyebrow tone="dark">About Finkuby</Eyebrow>
-          <h1 className="mt-5 text-[clamp(2.5rem,5vw,4.25rem)] leading-[0.98] font-black tracking-[-0.035em]">
-            <FoldText
-              text="Empowering Your"
-              splitBy="word"
-              trigger="mount"
-              fontSize="inherit"
-              fontWeight="inherit"
-              className="!leading-[0.98] !tracking-[-0.035em]"
-            />
-            <FoldText
-              text="Financial Future"
-              splitBy="word"
-              trigger="mount"
-              fontSize="inherit"
-              fontWeight="inherit"
-              color="#40B5FF"
-              className="block !leading-[0.98] !tracking-[-0.035em]"
-            />
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-[#c5d3e8] sm:text-lg">
-            At Finkuby, we are bridging the gap between individuals and the
-            capital they need to grow. By combining state-of-the-art AI-driven
-            matching engines with India&apos;s most trusted banks, we make
-            borrowing simple, transparent, and completely paperless.
-          </p>
-          <Link
-            href="/eligibility/"
-            className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#1A2B56] py-2 pr-2 pl-7 text-base font-semibold text-white transition-colors hover:bg-[#40B5FF]"
-          >
-            Get Started
-            <span className={primaryButtonIcon}>
-              <ArrowUpRight className="h-5 w-5" />
-            </span>
-          </Link>
-        </div>
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="relative aspect-square overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-[0_40px_80px_rgba(0,0,0,0.35)]">
-            <Image
-              src="/about/hero.jpg"
-              alt="Illustration of digital finance growth charts and rising coin stacks"
-              fill
-              preload
-              sizes="(min-width: 1024px) 40vw, 90vw"
-              className="object-cover"
-            />
+      <section
+        aria-label="About Us"
+        className="relative overflow-x-clip bg-[linear-gradient(to_bottom,#dff3fc_0%,#e8f7fd_55%,#f5fbfe_80%,#ffffff_100%)] text-[#1A2B56]"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-90"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(64,181,255,0.55) 0%, rgba(64,181,255,0.28) 22%, rgba(126,200,255,0.16) 48%, rgba(255,255,255,0) 78%)",
+          }}
+        />
+        <div className="relative mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-24">
+          <div>
+            <Eyebrow>About Finkuby</Eyebrow>
+            <h1 className="mt-5 text-[clamp(2.65rem,5.1vw,4.5rem)] leading-[0.94] font-black tracking-[-0.035em] text-[#1A2B56]">
+              About Us
+            </h1>
+            <p className="mt-5 max-w-xl text-lg font-semibold tracking-tight text-[#40B5FF] sm:text-xl">
+              Empowering your financial future.
+            </p>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#1A2B56]/80 sm:text-lg">
+              At Finkuby, we bridge the gap between people and the capital they
+              need to grow — matching you with India&apos;s trusted banks through
+              simple, transparent, paperless lending.
+            </p>
+            <Link
+              href="/#calculator"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#1A2B56] py-2 pr-2 pl-7 text-base font-semibold text-white shadow-[0_14px_28px_rgba(26,43,86,0.28)] transition-colors hover:bg-[#40B5FF]"
+            >
+              Get Started
+              <span className={primaryButtonIcon}>
+                <ArrowUpRight className="h-5 w-5" />
+              </span>
+            </Link>
+          </div>
+
+          <div className="relative mx-auto hidden w-[min(100%,20rem)] sm:w-[min(100%,24rem)] lg:block lg:w-full lg:max-w-[26rem]">
+            <div className="relative aspect-square">
+              <LogoDotSpiral />
+              <div className="absolute top-1/2 left-1/2 z-[1] aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#1A2B56]">
+                <Image
+                  src="/logo10.png"
+                  alt="Finkuby"
+                  width={2000}
+                  height={2000}
+                  preload
+                  draggable={false}
+                  className="absolute top-1/2 left-1/2 h-[180%] w-[180%] max-w-none -translate-x-1/2 -translate-y-1/2"
+                />
+              </div>
+            </div>
           </div>
         </div>
-      </InnerHero>
+      </section>
 
       <section id="who-we-are" className="relative scroll-mt-24 overflow-hidden bg-white py-24">
         <div

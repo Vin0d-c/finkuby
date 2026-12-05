@@ -5,7 +5,7 @@ import { SplitHeading } from "@/components/split-heading";
 export const highlight =
   "bg-[linear-gradient(180deg,#40B5FF_0%,#40B5FF_55%,#1A2B56_100%)] bg-clip-text text-transparent";
 export const highlightOnDark =
-  "bg-[linear-gradient(180deg,#64E0E1_0%,#40B5FF_46%,#3b86f2_100%)] bg-clip-text text-transparent";
+  "bg-[linear-gradient(180deg,#7EC8FF_0%,#40B5FF_46%,#3b86f2_100%)] bg-clip-text text-transparent";
 
 export function Eyebrow({
   children,
@@ -18,7 +18,7 @@ export function Eyebrow({
     <p
       className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase ${
         tone === "dark"
-          ? "bg-white/10 text-[#64E0E1] ring-1 ring-white/15"
+          ? "bg-white/10 text-[#7EC8FF] ring-1 ring-white/15"
           : "bg-[#40B5FF]/10 text-[#1A2B56] ring-1 ring-[#40B5FF]/25"
       }`}
     >
@@ -154,6 +154,18 @@ const paths: Record<string, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="m15.5 8.5-2 5-5 2 2-5z" />
+    </>
+  ),
+  plusCircle: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5z" />
     </>
   ),
   heart: (

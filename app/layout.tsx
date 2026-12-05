@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { EarlyBoot } from "@/components/early-boot";
 import { GA_ID, GTM_ID, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -42,14 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white">
-        <Script id="enable-graphics" strategy="beforeInteractive">
-          {`(function(){var native=window.matchMedia.bind(window);function list(query,matches){var listeners=new Set();return{media:query,matches:matches,onchange:null,addListener:function(fn){listeners.add(fn)},removeListener:function(fn){listeners.delete(fn)},addEventListener:function(type,fn){if(type==="change")listeners.add(fn)},removeEventListener:function(type,fn){listeners.delete(fn)},dispatchEvent:function(){return true}}}window.matchMedia=function(query){var q=String(query);if(q.indexOf("prefers-reduced-motion")===-1)return native(query);var noPref=/prefers-reduced-motion\\s*:\\s*no-preference/.test(q);var reduce=/prefers-reduced-motion\\s*:\\s*reduce/.test(q)||(/\\(\\s*prefers-reduced-motion\\s*\\)/.test(q)&&!noPref);if(noPref&&!reduce)return list(q,true);if(reduce&&!noPref)return list(q,false);return native(query)}})();`}
-        </Script>
-        {/* A refresh always starts at the top of the page: no restored scroll position, and
-            no jump to a leftover #hash (e.g. #calculator set by the Apply Now links). */}
-        <Script id="refresh-to-top" strategy="beforeInteractive">
-          {`(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!n||n.type!=="reload")return;history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);var top=function(){window.scrollTo(0,0)};top();addEventListener("DOMContentLoaded",top);addEventListener("load",function(){top();requestAnimationFrame(top)});}catch(e){}})();`}
-        </Script>
+        <EarlyBoot />
         <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}

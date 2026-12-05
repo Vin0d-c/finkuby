@@ -1,0 +1,101 @@
+/*
+ * Finkuby concentric-ring heartbeat.
+ * Geometry is taken from the original artwork (515px canvas):
+ *   logo disc  Ø200  → 38.8%
+ *   ring 1     Ø284  → 55.1%   #5AA8EB
+ *   ring 2     Ø368  → 71.5%   #ABD3F3
+ *   ring 3     Ø452  → 87.8%   #DEEFFB
+ * Only background-color is animated — no transform, scale, opacity, glow or shadow.
+ *
+ * One single beat per loop, travelling outward ring by ring (inner → outer),
+ * followed by a resting pause. Beat every 2.0s, 0.15s between rings,
+ * ~1.0s rest between beats.
+ */
+
+.root {
+  --beat-duration: 2s;   /* one beat + rest */
+  --beat-step: 0.15s;    /* delay between neighbouring rings */
+  /* The highlight reuses the artwork's own most vibrant ring colour,
+     so no new colour is introduced. */
+  --beat-peak: #5aa8eb;
+
+  position: relative;
+  width: var(--size, min(560px, 90vw));
+  aspect-ratio: 1 / 1;
+}
+
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc(var(--d) / -2);
+  border-radius: 50%;
+  background-color: var(--base);
+
+  animation-name: heartbeat;
+  animation-duration: var(--beat-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  /* ring index 0 = innermost; each ring beats one step after the previous */
+  animation-delay: calc(var(--i) * var(--beat-step));
+  animation-fill-mode: backwards;
+}
+
+@keyframes heartbeat {
+  0% {
+    background-color: var(--base);
+  }
+  11% {
+    background-color: var(--beat-peak); /* beat */
+  }
+  35%,
+  100% {
+    background-color: var(--base); /* rest */
+  }
+}
+
+/* The innermost ring already sits at the peak colour, so it beats by
+   briefly dipping to ring 2's colour (#ABD3F3) and re-lighting at 11%. */
+.origin {
+  animation-name: heartbeat-origin;
+}
+
+@keyframes heartbeat-origin {
+  0% {
+    background-color: var(--base);
+  }
+  5.5% {
+    background-color: var(--dim);
+  }
+  11%,
+  100% {
+    background-color: var(--base); /* beat, then rest */
+  }
+}
+
+.logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38.8%;
+  height: 38.8%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}

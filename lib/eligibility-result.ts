@@ -14,6 +14,8 @@ export type EligibilityResult = {
   tenureYears: number;
   selfAmount: number;
   finkubyAmount: number;
+  /** Employer / company from the eligibility form, when provided. */
+  companyName?: string;
 };
 
 function clamp(n: number, min: number, max: number) {
@@ -25,6 +27,7 @@ export function estimateEligibility(input: {
   loanKey: string;
   income: number;
   emi: number;
+  companyName?: string;
 }): EligibilityResult {
   const product = getCalculatorProduct(input.loanKey);
   const surplus = Math.max(0, input.income - input.emi);
@@ -40,6 +43,7 @@ export function estimateEligibility(input: {
     selfAmount,
     product.defaultAmount * 4,
   );
+  const companyName = input.companyName?.trim();
 
   return {
     loanKey: product.key,
@@ -50,6 +54,7 @@ export function estimateEligibility(input: {
     tenureYears: product.defaultTenure,
     selfAmount,
     finkubyAmount,
+    ...(companyName ? { companyName } : {}),
   };
 }
 

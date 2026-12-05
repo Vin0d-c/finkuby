@@ -2,22 +2,25 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/ui";
-import GlassSurface from "@/components/ui/reactbits/GlassSurface";
 
 /**
  * Accessible modal on top of the native <dialog>: focus is trapped, Escape
  * closes it, and the page behind is inert. Clicking the backdrop closes it too.
+ * Grows with content (same as Apply Instantly) — no inner scrollbar.
  */
 export function Modal({
   open,
   onClose,
   labelledBy,
   children,
+  bare = false,
 }: {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
   children: ReactNode;
+  /** When true, dialog is only a backdrop — children supply the card chrome. */
+  bare?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -47,38 +50,38 @@ export function Modal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="finkuby-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl glass-host overflow-y-auto rounded-3xl bg-white/90 p-0 text-[#2c3b50] shadow-[0_30px_80px_rgba(1,25,64,0.35)] backdrop:bg-[#1A2B56]/70 backdrop:backdrop-blur-sm"
+      className={
+        bare
+          ? "finkuby-dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-visible border-0 bg-transparent p-0 text-[#1A2B56] shadow-none backdrop:bg-[#1A2B56]/55 backdrop:backdrop-blur-[2px]"
+          : "finkuby-dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-visible rounded-3xl border border-[#e8eef5] bg-white p-0 text-[#1A2B56] shadow-[0_10px_32px_rgba(26,43,86,0.06)] backdrop:bg-[#1A2B56]/55 backdrop:backdrop-blur-[2px] sm:rounded-[1.75rem]"
+      }
     >
       {open ? (
-        <div className="relative isolate p-6 sm:p-8">
-          <GlassSurface
-            aria-hidden
-            width="100%"
-            height="100%"
-            borderRadius={24}
-            refraction={false}
-            backgroundOpacity={0.8}
-            className="glass-layer pointer-events-none !absolute inset-0 -z-10"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full text-[#5b6b82] ring-1 ring-[#dbe4f0] transition-colors hover:bg-[#f1f5fb] hover:text-[#01357c]"
-          >
-            <Icon name="close" className="h-4 w-4" />
-          </button>
-          {children}
-        </div>
+        bare ? (
+          children
+        ) : (
+          <div className="relative p-5 pb-6 sm:p-6 sm:pb-7">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full text-[#8b95a6] transition-colors hover:bg-[#f0f5fb] hover:text-[#1A2B56]"
+            >
+              <Icon name="close" className="h-4 w-4" />
+            </button>
+            {children}
+          </div>
+        )
       ) : null}
     </dialog>
   );
 }
 
+/** Shared with hero Apply Instantly fields. */
 export const fieldLabel =
-  "mb-1.5 block text-xs font-semibold tracking-wide text-[#3d4f69]";
+  "block text-sm font-semibold text-[#1A2B56]";
 export const fieldInput =
-  "w-full rounded-xl border border-[#d6e0ee] bg-[#f8fafd] px-3.5 py-2.5 text-[15px] text-[#1A2B56] placeholder:text-[#9aa7ba] transition-colors outline-none focus:border-[#40B5FF] focus:bg-white focus:ring-3 focus:ring-[#40B5FF]/20";
+  "mt-1.5 w-full rounded-xl border border-[#d5e3f2] bg-white px-3.5 py-2.5 text-[14px] font-medium text-[#1A2B56] outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-[#9aa8bc] focus:border-[#40B5FF] focus:ring-3 focus:ring-[#40B5FF]/20";
 
 export function Field({
   label,
@@ -95,7 +98,7 @@ export function Field({
     <label className={`block ${className}`}>
       <span className={fieldLabel}>
         {label}
-        {required ? <span className="ml-0.5 text-[#e5484d]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[#ef4444]">*</span> : null}
       </span>
       {children}
     </label>

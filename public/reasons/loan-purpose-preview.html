@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loan Purpose Grid – Preview</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}</style>
+</head>
+<body class="bg-slate-50">
+<section class="py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700">Personal loans</span>
+      <h2 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">A loan for every need</h2>
+      <p class="mt-3 text-base text-slate-600 sm:text-lg">Pick what you're planning for and we'll match you with the best offers from our lending partners.</p>
+    </div>
+
+    <ul id="grid" class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+    <div class="mt-12 flex flex-col items-center justify-between gap-5 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-900 px-6 py-8 text-center sm:flex-row sm:px-10 sm:text-left">
+      <div>
+        <h3 class="text-xl font-semibold text-white">Don't see your need?</h3>
+        <p class="mt-1 text-sm text-blue-100">Our loan experts will find the right option for you, at no cost.</p>
+      </div>
+      <a href="#" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-blue-50">
+        <i data-lucide="phone-call" class="h-4 w-4"></i> Talk to an expert
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+const P = [
+  {t:"Education",d:"Fund tuition, living costs and travel for higher studies abroad.",i:"book-open",sl:"Avg. loan",sv:"₹25L",c:"indigo"},
+  {t:"Medical Emergency",d:"Get instant funds for hospital bills, surgery and treatment.",i:"stethoscope",sl:"Approval in",sv:"24 hrs",h:"Fastest",c:"rose"},
+  {t:"Wedding",d:"Cover venue, catering, jewellery and every detail of the big day.",i:"heart-handshake",sl:"Avg. loan",sv:"₹8L",h:"Popular",c:"pink"},
+  {t:"Debt Consolidation",d:"Merge high-interest credit card and loan dues into one low EMI.",i:"coins",sl:"Avg. saved",sv:"₹4L",c:"emerald"},
+  {t:"Travel & Vacation",d:"Book flights, stays and experiences now, and pay in easy EMIs.",i:"plane",sl:"Avg. loan",sv:"₹3L",c:"sky"},
+  {t:"Home Renovation",d:"Upgrade interiors, repairs or furnishing without touching savings.",i:"home",sl:"Avg. loan",sv:"₹5L",c:"amber"},
+];
+// explicit class strings so Tailwind picks them up
+const T = {
+  indigo:"bg-indigo-50 text-indigo-600 group-hover:border-indigo-200 from-indigo-50",
+  rose:"bg-rose-50 text-rose-600 group-hover:border-rose-200 from-rose-50",
+  pink:"bg-pink-50 text-pink-600 group-hover:border-pink-200 from-pink-50",
+  emerald:"bg-emerald-50 text-emerald-600 group-hover:border-emerald-200 from-emerald-50",
+  sky:"bg-sky-50 text-sky-600 group-hover:border-sky-200 from-sky-50",
+  amber:"bg-amber-50 text-amber-600 group-hover:border-amber-200 from-amber-50",
+};
+document.getElementById("grid").innerHTML = P.map(p => {
+  const [bg, txt, ring, glow] = T[p.c].split(" ");
+  return `<li><a href="#" class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70 ${ring}">
+    <div aria-hidden class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gradient-to-br ${glow} to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+    <div class="relative flex items-start justify-between">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl ${bg} ${txt} transition-transform duration-300 group-hover:scale-110"><i data-lucide="${p.i}" class="h-6 w-6"></i></div>
+      ${p.h ? `<span class="rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white">${p.h}</span>` : ""}
+    </div>
+    <h3 class="relative mt-5 text-lg font-semibold text-slate-900">${p.t}</h3>
+    <p class="relative mt-1.5 text-sm leading-relaxed text-slate-600">${p.d}</p>
+    <div class="relative mt-6 flex items-end justify-between border-t border-slate-100 pt-4">
+      <div><p class="text-[11px] font-medium uppercase tracking-wide text-slate-500">${p.sl}</p><p class="text-lg font-bold text-slate-900">${p.sv}</p></div>
+      <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600">Explore <i data-lucide="arrow-right" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"></i></span>
+    </div>
+  </a></li>`;
+}).join("");
+lucide.createIcons();
+</script>
+</body>
+</html>

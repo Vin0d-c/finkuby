@@ -9,20 +9,23 @@ export const SITE_URL = "https://www.finkuby.com";
 export const LEADS_ENDPOINT =
   "https://script.google.com/macros/s/AKfycbywzOgqtLLur3Buvx0bMUSMfHR5lMTEOlV2yQd1PY41_ndYVAGKCrl22HBYVcm9DE0f/exec";
 
-/** Where the header "Login" button goes. Point this at the customer portal once it exists. */
-export const LOGIN_URL = "/login/";
+/** Login CTA (page removed for now — keep the landing header control). */
+export const LOGIN_URL = "#";
 
-/** OTP verification step after Send OTP on the login page. */
-export const LOGIN_OTP_URL = "/login/otp/";
+/** Customer dashboard — route removed; keep constant for any leftover imports. */
+export const DASHBOARD_URL = "/";
 
-/** Customer dashboard after Continue with Finkuby / login OTP. */
-export const DASHBOARD_URL = "/dashboard/";
+/** Apply / Get Started CTAs land on the eligibility form. */
+export const ELIGIBILITY_URL = "/eligibility";
 
-/** Eligibility form opened from Get Started / Apply CTAs. */
-export const ELIGIBILITY_URL = "/eligibility/";
+/** Post–eligibility continue screen — route removed. */
+export const ELIGIBILITY_OPTIONS_URL = "/";
 
-/** Post–eligibility continue screen (name / mobile / verify). */
-export const ELIGIBILITY_OPTIONS_URL = "/eligibility/continue/";
+/** Loan eligibility calculator — route removed. */
+export const ELIGIBILITY_CALCULATOR_URL = "/";
+
+/** CIBIL score check — route removed. */
+export const CIBIL_URL = "/";
 
 export const GTM_ID = "GTM-WDXHL82P";
 export const GA_ID = "G-DD2T992PSP";
@@ -135,15 +138,16 @@ export function getCalculatorProduct(key: string | null | undefined) {
   return calculatorProducts.find((p) => p.key === key) ?? calculatorProducts[0];
 }
 
-/** Items in the header "EMI Calculator" menu. */
-export const calculatorMenu: { label: string; key: CalculatorProductKey }[] = [
-  { label: "Personal Loan EMI Calculator", key: "personal" },
-  { label: "Business Loan EMI Calculator", key: "business" },
-  {
-    label: "Debt Consolidation Loan EMI Calculator",
-    key: "debt-consolidation",
-  },
-  { label: "Home / Loan on Property EMI Calculator", key: "lap" },
+/** Items in the header "EMI Calculator" menu. `key` null = open calculator without a preset. */
+export const calculatorMenu: {
+  label: string;
+  key: CalculatorProductKey | null;
+}[] = [
+  { label: "Personal Loan", key: "personal" },
+  { label: "Business Loan", key: "business" },
+  { label: "Home Loan", key: "home" },
+  { label: "Loan on Property", key: "lap" },
+  { label: "More", key: null },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -169,7 +173,7 @@ export const products: Product[] = [
     description:
       "Quick funds for medical emergencies, travel, weddings, or debt consolidation.",
     rate: "from 9.97% p.a.",
-    maxLimit: "Up to ₹40 Lakhs",
+    maxLimit: "Up to ₹1 Cr",
     features: [
       "No end-use restriction",
       "Instant pre-approval",
@@ -254,15 +258,26 @@ export const products: Product[] = [
   },
 ];
 
-/** Items in the header "Products" menu (same list as the live site). */
+/** Items in the header "Products" menu. */
 export const productMenu: { label: string; slug: string }[] = [
   { label: "Personal Loan", slug: "personal-loan" },
-  { label: "Home Loan", slug: "home-loan" },
   { label: "Business Loan", slug: "business-loan" },
-  { label: "Used Car Loan", slug: "used-car-loan" },
+  { label: "Home Loan", slug: "home-loan" },
   { label: "Loan on Property", slug: "loan-against-property" },
-  { label: "Premium Credit Cards", slug: "credit-cards" },
+  { label: "More", slug: "more" },
 ];
+
+/** Dedicated product landing pages (expand as each offering gets a page). */
+export const productPageBySlug: Partial<Record<string, string>> = {
+  "personal-loan": "/loans/personal",
+  "home-loan": "/loans/home",
+  "business-loan": "/loans/business",
+  "loan-against-property": "/loans/property",
+};
+
+export function productPageHref(slug: string): string | null {
+  return productPageBySlug[slug] ?? null;
+}
 
 /**
  * Footer "Products" list. Items with `calculator` open eligibility with that loan

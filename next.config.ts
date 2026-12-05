@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Phone testing over LAN (`http://192.168.x.x:3000`) needs the IP allowlisted
+  // or Next blocks /_next dev resources → "Network Error" + dead client JS.
+  allowedDevOrigins: ["192.168.29.244"],
   ...(isGithubPages
     ? {
         basePath: `/${repoName}`,

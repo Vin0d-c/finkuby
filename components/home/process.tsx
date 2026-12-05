@@ -1,18 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
   useReducedMotion,
 } from "motion/react";
-
 const stages = [
   {
-    image: "/step1.png",
+    image: "/pros1.png",
     title: "Choose. Check. Connect.",
-    subtitle: "Your journey starts here.",
     bullets: [
       "loan type.",
       "loan eligibility.",
@@ -20,15 +18,13 @@ const stages = [
     ],
   },
   {
-    image: "/step2.png",
+    image: "/pros2.png",
     title: "Let Finkuby Work Its Magic",
-    subtitle: "We handle the heavy lifting.",
     bullets: ["connect banks.", "loan application.", "required documents."],
   },
   {
-    image: "/step3.png",
+    image: "/pros3.png",
     title: "Loan Disbursal",
-    subtitle: "Your finances, back on track.",
     bullets: ["Approval", "loan disbursal"],
   },
 ] as const;
@@ -39,7 +35,7 @@ const GAP_PX = 12;
 
 function StageCard({ stage }: { stage: (typeof stages)[number] }) {
   return (
-    <article className="relative z-0 flex h-[10.5rem] w-full min-w-0 items-stretch overflow-hidden rounded-full border-[3px] border-[#1A2B56] bg-[linear-gradient(165deg,#dff1ff_0%,#f3f9ff_42%,#ffffff_100%)] pr-5 shadow-[0_0_22px_rgba(100,224,225,0.7),0_0_56px_rgba(100,224,225,0.45)] sm:h-[11.5rem] sm:pr-6">
+    <article className="relative z-0 flex h-[8.75rem] w-full min-w-0 items-stretch overflow-hidden rounded-full border-[3px] border-[#1A2B56] bg-[linear-gradient(165deg,#dff1ff_0%,#f3f9ff_42%,#ffffff_100%)] pr-4 shadow-[0_0_16px_rgba(168,216,245,0.55),0_0_40px_rgba(196,230,250,0.35)] md:h-[11.5rem] md:pr-6">
       <div className="relative aspect-square h-full w-auto shrink-0 overflow-hidden rounded-full bg-[#eaf6ff]">
         <Image
           src={stage.image}
@@ -49,14 +45,11 @@ function StageCard({ stage }: { stage: (typeof stages)[number] }) {
           className="object-cover"
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center py-2 pl-3 sm:pl-4">
-        <h3 className="text-[12px] leading-snug font-bold tracking-tight text-[#1A2B56] sm:text-[13px]">
+      <div className="flex min-w-0 flex-1 flex-col justify-center py-1.5 pl-2.5 md:py-2 md:pl-4">
+        <h3 className="text-[11px] leading-snug font-bold tracking-tight text-[#1A2B56] md:text-[13px]">
           {stage.title}
         </h3>
-        <p className="mt-0.5 text-[10px] font-normal text-[#8b95a6] sm:text-[11px]">
-          {stage.subtitle}
-        </p>
-        <ul className="mt-1.5 space-y-0.5 text-[9px] leading-snug text-[#40B5FF] sm:text-[10px]">
+        <ul className="mt-1 space-y-0.5 text-[8px] leading-snug text-[#40B5FF] md:mt-1.5 md:text-[10px]">
           {stage.bullets.map((bullet) => (
             <li key={bullet} className="flex items-start gap-1.5">
               <span
@@ -74,12 +67,38 @@ function StageCard({ stage }: { stage: (typeof stages)[number] }) {
 
 function CrescentSvg() {
   return (
-    <svg viewBox="0 0 56 120" className="h-full w-full text-[#64E0E1]" aria-hidden>
+    <svg
+      viewBox="0 0 56 120"
+      className="h-full w-full text-[#40B5FF]"
+      aria-hidden
+    >
       <path
         fill="currentColor"
         d="M4 2c30 12 46 34 46 58S34 106 4 118c20-12 30-30 30-58S24 14 4 2z"
       />
     </svg>
+  );
+}
+
+/** Mobile-only connector between process capsules. */
+function NextStepArrow() {
+  return (
+    <div
+      className="flex items-center justify-center py-2.5 text-[#40B5FF]"
+      aria-hidden
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </div>
   );
 }
 
@@ -180,37 +199,33 @@ export function Process() {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-clip bg-white pt-14 pb-32 text-[#1A2B56] sm:pt-16 sm:pb-40"
+      className="relative overflow-clip bg-white pt-14 pb-10 text-[#1A2B56] sm:pt-16 md:pb-40"
     >
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="font-agrandir text-[clamp(1.85rem,4vw,3.25rem)] leading-[1.12] font-bold tracking-[-0.03em] text-[#1A2B56]">
             Your Loan Journey, Simplified
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#40B5FF] sm:text-lg">
-            Three simple stages, From finding the right loan to getting it
-            disbursed.
-          </p>
         </div>
 
         {/* Mobile: stack downward from the first capsule. */}
-        <div className="mt-14 flex flex-col gap-10 lg:hidden">
+        <div className="mt-14 flex flex-col lg:hidden">
           {stages.map((stage, i) => (
-            <motion.div
-              key={stage.title}
-              initial={
-                reduce ? false : { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 28 }
-              }
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{
-                duration: reduce ? 0 : 0.7,
-                delay: reduce ? 0 : i * 0.12,
-                ease: easeOpen,
-              }}
-            >
-              <StageCard stage={stage} />
-            </motion.div>
+            <Fragment key={stage.title}>
+              <motion.div
+                initial={reduce ? false : { opacity: 1, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: reduce ? 0 : 0.55,
+                  delay: reduce ? 0 : i * 0.08,
+                  ease: easeOpen,
+                }}
+              >
+                <StageCard stage={stage} />
+              </motion.div>
+              {i < stages.length - 1 ? <NextStepArrow /> : null}
+            </Fragment>
           ))}
         </div>
 

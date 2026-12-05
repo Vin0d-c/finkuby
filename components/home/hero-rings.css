@@ -1,0 +1,47 @@
+/*
+ * Static concentric rings around the hero logo.
+ * Geometry / spacing unchanged.
+ */
+
+.hero-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.hero-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Inner band (52.5–68%) */
+.hero-ring-a::before {
+  background: radial-gradient(
+    circle closest-side at center,
+    transparent 0 52%,
+    #5aa8eb 52.5% 68%,
+    transparent 68.5% 100%
+  );
+}
+
+/* Mid band (68.5–84%) */
+.hero-ring-b::before {
+  background: radial-gradient(
+    circle closest-side at center,
+    transparent 0 68%,
+    #abd3f3 68.5% 84%,
+    transparent 84.5% 100%
+  );
+}
+
+/* Outer band (84.5–100%) */
+.hero-ring-c::before {
+  background: radial-gradient(
+    circle closest-side at center,
+    transparent 0 84%,
+    #deeffb 84.5% 100%
+  );
+}

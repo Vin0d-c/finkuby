@@ -19,6 +19,8 @@ export function ApplyButton({
   fallbackClassName,
   tint = "#1A2B56",
   textColor = "#ffffff",
+  /** Skip the WebGL specular effect (avoids the border-shine “gauge” flash on load). */
+  plain = false,
   children,
 }: {
   href?: string;
@@ -28,13 +30,14 @@ export function ApplyButton({
   /** SpecularButton fill (defaults to logo navy). */
   tint?: string;
   textColor?: string;
+  plain?: boolean;
   children: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref);
-  const specular = useWebglSlot(inView);
+  const specular = useWebglSlot(!plain && inView);
 
   /** Same-page section links (e.g. "/#calculator" on the home page) glide there instead of jumping. */
   const glideTarget = () => {

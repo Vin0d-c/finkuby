@@ -11,7 +11,6 @@ import {
   Icon,
   SectionHeading,
   highlightOnDark,
-  primaryButtonIcon,
 } from "@/components/ui";
 import { partnerBenefits, partnerSteps, partnerTypes } from "@/lib/site";
 
@@ -49,9 +48,9 @@ export default function PartnersPage() {
             bank matches, instant document assessments, and industry-leading
             commission payouts.
           </p>
-          <PartnerSignupButton className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#1A2B56] py-2 pr-2 pl-7 text-base font-semibold text-white transition-colors hover:bg-[#1A2B56]">
+          <PartnerSignupButton className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white py-2 pr-2 pl-7 text-base font-semibold text-[#1A2B56] shadow-[0_14px_28px_rgba(0,0,0,0.2)] transition-colors hover:bg-[#e7f3ff]">
             Become Partner
-            <span className={primaryButtonIcon}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1A2B56] text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               <ArrowUpRight className="h-5 w-5" />
             </span>
           </PartnerSignupButton>
@@ -168,7 +167,7 @@ export default function PartnersPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-12">
+          <div className="mt-12 hidden md:block">
             <PartnerWordmark />
           </div>
           <div className="flex justify-center">

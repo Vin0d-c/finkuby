@@ -1,0 +1,75 @@
+/*
+ * From public/effect — Finkuby concentric-ring ripple.
+ * Geometry from original artwork (515px canvas):
+ *   logo disc  Ø200  → 38.8%
+ *   ring 1     Ø284  → 55.1%   #5AA8EB
+ *   ring 2     Ø368  → 71.5%   #ABD3F3
+ *   ring 3     Ø452  → 87.8%   #DEEFFB
+ * Only background-color is animated.
+ */
+
+.finkuby-ripple {
+  --ripple-duration: 2.4s;
+  --ripple-step: 0.5s;
+  --ripple-peak: #2b8ef0;
+
+  position: relative;
+  width: var(--size, 420px);
+  aspect-ratio: 1 / 1;
+}
+
+.finkuby-ripple__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc(var(--d) / -2);
+  border-radius: 50%;
+  background-color: var(--base);
+
+  animation-name: finkuby-ripple;
+  animation-duration: var(--ripple-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--i) * var(--ripple-step));
+  animation-fill-mode: backwards;
+}
+
+@keyframes finkuby-ripple {
+  0% {
+    background-color: var(--base);
+  }
+  20% {
+    background-color: var(--ripple-peak);
+  }
+  42%,
+  100% {
+    background-color: var(--base);
+  }
+}
+
+.finkuby-ripple__logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 43%;
+  height: 43%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background: #1a2b56;
+}
+
+.finkuby-ripple__logo-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180%;
+  height: 180%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}

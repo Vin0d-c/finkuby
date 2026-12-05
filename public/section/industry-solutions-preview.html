@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Industry Solutions – Preview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;color:#1A2B56}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+section{position:relative;overflow:hidden;padding:88px 0}
+.wash{position:absolute;top:-160px;left:50%;width:900px;height:480px;transform:translateX(-50%);border-radius:50%;background:rgba(191,219,254,.45);filter:blur(64px)}
+.wrap{position:relative;max-width:1152px;margin:0 auto;padding:0 24px}
+.head{text-align:center;max-width:680px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #bfdbfe;background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#1d4ed8}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:#3b82f6}
+h2{margin-top:16px;font-size:clamp(30px,4.4vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.1}
+h2 span{color:#2563eb}
+.sub{margin-top:16px;color:#475569;font-size:18px}
+.grid{margin-top:56px;display:grid;grid-template-columns:5fr 7fr;gap:24px}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{position:relative;display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;border:1px solid #e2e8f0;background:rgba(255,255,255,.7);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:all .3s}
+.item:hover{border-color:#bfdbfe;background:#fff}
+.item .bar{position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:#2563eb;opacity:0;transition:opacity .3s}
+.item .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#eff6ff;color:#2563eb;flex-shrink:0;transition:all .3s}
+.item .ic svg{width:20px;height:20px}
+.item .txt{flex:1;min-width:0}
+.item b{display:block;font-weight:600;white-space:nowrap}
+.item small{display:block;font-size:14px;color:#64748b;margin-top:2px}
+.item .ar{width:16px;height:16px;color:#94a3b8;opacity:0;transform:translateX(-4px);transition:all .3s}
+.item:hover .ar{opacity:1}
+.item.on{border-color:#3b82f6;background:#fff;box-shadow:0 10px 25px -8px rgba(59,130,246,.25)}
+.item.on .bar{opacity:1}
+.item.on .ic{background:#2563eb;color:#fff}
+.item.on .ar{opacity:1;transform:none;color:#2563eb}
+.panel{position:relative;overflow:hidden;border-radius:24px;padding:40px;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8 45%,#1A2B56);box-shadow:0 30px 60px -20px rgba(30,58,138,.35)}
+.panel.anim{animation:fadeUp .45s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dots{position:absolute;inset:0;opacity:.2;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:20px 20px;-webkit-mask-image:linear-gradient(to bottom left,#000,transparent 60%);mask-image:linear-gradient(to bottom left,#000,transparent 60%)}
+.ghost{position:absolute;right:-40px;bottom:-40px;width:256px;height:256px;color:rgba(255,255,255,.06);stroke-width:1.5}
+.inner{position:relative}
+.top{display:flex;align-items:center;gap:16px}
+.bigic{width:56px;height:56px;border-radius:16px;background:#fff;color:#1d4ed8;display:grid;place-items:center;box-shadow:0 10px 20px rgba(0,0,0,.15)}
+.bigic svg{width:28px;height:28px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#bfdbfe}
+h3{font-size:30px;font-weight:700}
+.desc{margin-top:24px;max-width:560px;line-height:1.65;color:rgba(239,246,255,.9)}
+.sol{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;list-style:none}
+.sol li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);font-size:14px;font-weight:500}
+.chk{width:24px;height:24px;border-radius:50%;background:rgba(56,189,248,.9);color:#1A2B56;display:grid;place-items:center;flex-shrink:0}
+.chk svg{width:14px;height:14px;stroke-width:3}
+.tags{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:#bfdbfe}
+.tags span{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:500;color:#fff}
+.ctas{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 24px;font-size:14px;font-weight:600;text-decoration:none;transition:all .25s}
+.btn.pri{background:#fff;color:#1A2B56}.btn.pri:hover{background:#eff6ff}
+.btn.pri svg{width:16px;height:16px;transition:transform .25s}.btn.pri:hover svg{transform:translateX(4px)}
+.btn.sec{border:1px solid rgba(255,255,255,.4);color:#fff}.btn.sec:hover{background:rgba(255,255,255,.1)}
+.mt{margin-top:32px}
+@media(max-width:1023px){
+  .grid{grid-template-columns:1fr}
+  .list{flex-direction:row;overflow-x:auto;margin:0 -24px;padding:0 24px 8px}
+  .item{flex-shrink:0}.item small,.item .ar{display:none}
+}
+@media(max-width:639px){.sol{grid-template-columns:1fr}.panel{padding:28px}h3{font-size:24px}}
+</style>
+</head>
+<body>
+<section>
+  <div class="wash"></div>
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow"><i></i>Industries we serve</span>
+      <h2>Specialized solutions for <span>every industry</span></h2>
+      <p class="sub">Deep domain expertise to understand and serve your industry-specific needs.</p>
+    </div>
+    <div class="grid">
+      <div class="list" id="list" role="tablist"></div>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+<script>
+const ICONS={
+  factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+};
+const ARROW='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',CHECK='<path d="M20 6 9 17l-5-5"/>';
+const svg=(p,c="")=>`<svg viewBox="0 0 24 24" class="${c}">${p}</svg>`;
+const D=[
+ {n:"Manufacturing",s:"Machinery, materials, expansion",i:"factory",d:"Keep production lines running and scale capacity with financing built around your procurement and order cycles.",sol:["Equipment & machinery financing","Raw material procurement","Plant expansion capital","Working capital limits"],f:["MSMEs","OEM suppliers","Ancillary units"]},
+ {n:"Retail & E-commerce",s:"Inventory, seasonal, POS",i:"bag",d:"Stock up ahead of peak seasons and smooth out cash flow between sales cycles, online or in-store.",sol:["Inventory financing","Seasonal & festive loans","POS-linked repayment","Marketplace seller loans"],f:["D2C brands","Store owners","Marketplace sellers"]},
+ {n:"Healthcare",s:"Equipment, clinics, capital",i:"heart",d:"Invest in diagnostics, open new clinics or upgrade facilities without straining day-to-day operations.",sol:["Medical equipment loans","Clinic setup & expansion","Working capital","Doctor professional loans"],f:["Clinics","Diagnostic labs","Doctors"]},
+ {n:"Technology & Startups",s:"Growth, runway, hardware",i:"monitor",d:"Extend runway between funding rounds and invest in growth without giving up more equity.",sol:["Revenue-based financing","Venture debt","IT hardware financing","Unsecured business loans"],f:["SaaS companies","IT services","Funded startups"]},
+ {n:"Food & Hospitality",s:"Fit-outs, kitchens, outlets",i:"utensils",d:"Open new outlets, renovate interiors and equip kitchens with financing that matches your footfall-driven cash flow.",sol:["Outlet setup & fit-out loans","Kitchen equipment financing","Renovation capital","Card-swipe based loans"],f:["Restaurants","Cloud kitchens","Hotels"]},
+ {n:"Export / Import",s:"Trade, shipments, forex",i:"globe",d:"Bridge the gap between shipment and payment, and fund international orders with confidence.",sol:["Pre & post-shipment credit","Letter of credit support","Invoice discounting","Trade working capital"],f:["Exporters","Importers","Trading houses"]},
+];
+const list=document.getElementById("list"),panel=document.getElementById("panel");let active=-1;
+const items=D.map((x,i)=>{const b=document.createElement("button");b.className="item";b.role="tab";
+  b.innerHTML=`<span class="bar"></span><span class="ic">${svg(ICONS[x.i])}</span><span class="txt"><b>${x.n}</b><small>${x.s}</small></span>${svg(ARROW,"ar")}`;
+  b.onclick=()=>set(i);b.onmouseenter=()=>{if(matchMedia("(min-width:1024px)").matches)set(i)};list.appendChild(b);return b});
+function set(i){if(i===active)return;active=i;const x=D[i];items.forEach((b,j)=>{b.classList.toggle("on",j===i);b.ariaSelected=j===i});
+  panel.innerHTML=`<div class="dots"></div>${svg(ICONS[x.i],"ghost")}<div class="inner">
+   <div class="top"><span class="bigic">${svg(ICONS[x.i])}</span><div><p class="lbl">Industry focus</p><h3>${x.n}</h3></div></div>
+   <p class="desc">${x.d}</p>
+   <p class="lbl mt">What we fund</p>
+   <ul class="sol">${x.sol.map(s=>`<li><span class="chk">${svg(CHECK)}</span>${s}</li>`).join("")}</ul>
+   <div class="tags">Ideal for:${x.f.map(t=>`<span>${t}</span>`).join("")}</div>
+   <div class="ctas"><a class="btn pri" href="#">Explore ${x.n} loans ${svg(ARROW)}</a><a class="btn sec" href="#">Talk to a specialist</a></div></div>`;
+  panel.classList.remove("anim");void panel.offsetWidth;panel.classList.add("anim")}
+set(0);
+</script>
+</body>
+</html>
