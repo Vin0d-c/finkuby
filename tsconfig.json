@@ -30,5 +30,13 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "uiux_fin_h"]
+  "exclude": [
+    "node_modules",
+    "uiux_fin_h",
+    "public/reasons",
+    "public/section",
+    "public/section_bis",
+    "public/beateffect",
+    "public/effect"
+  ]
 }

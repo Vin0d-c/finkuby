@@ -11,23 +11,34 @@ export function EarlyBoot() {
   useLayoutEffect(() => {
     // Keep motion / graphics on even when Windows reports prefers-reduced-motion.
     const native = window.matchMedia.bind(window);
+    type MqlListener = (event: MediaQueryListEvent) => void;
     function list(query: string, matches: boolean): MediaQueryList {
-      const listeners = new Set<(event: MediaQueryListEvent) => void>();
+      const listeners = new Set<MqlListener>();
+      const add = (fn: MqlListener | null) => {
+        if (fn) listeners.add(fn);
+      };
+      const remove = (fn: MqlListener | null) => {
+        if (fn) listeners.delete(fn);
+      };
       return {
         media: query,
         matches,
         onchange: null,
-        addListener(fn) {
-          listeners.add(fn);
+        addListener(fn: MqlListener | null) {
+          add(fn);
         },
-        removeListener(fn) {
-          listeners.delete(fn);
+        removeListener(fn: MqlListener | null) {
+          remove(fn);
         },
-        addEventListener(type, fn) {
-          if (type === "change") listeners.add(fn as (event: MediaQueryListEvent) => void);
+        addEventListener(type: string, fn: EventListenerOrEventListenerObject) {
+          if (type === "change" && typeof fn === "function") {
+            listeners.add(fn as MqlListener);
+          }
         },
-        removeEventListener(type, fn) {
-          listeners.delete(fn as (event: MediaQueryListEvent) => void);
+        removeEventListener(type: string, fn: EventListenerOrEventListenerObject) {
+          if (type === "change" && typeof fn === "function") {
+            listeners.delete(fn as MqlListener);
+          }
         },
         dispatchEvent() {
           return true;
