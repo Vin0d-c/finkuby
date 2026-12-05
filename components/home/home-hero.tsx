@@ -52,7 +52,7 @@ export function HomeHero() {
             ? // Popup layout is desktop-only; mobile always keeps the orbit slot.
               "z-[5] top-[30%] left-[66%] right-auto w-[clamp(7rem,30vw,9rem)] -translate-x-[14.6%] -translate-y-1/2 md:top-[max(5.75rem,calc(50%-min(22rem,42svh)))] md:right-[max(1rem,16%)] md:left-auto md:z-30 md:w-[min(30rem,36vw)] md:translate-x-0 md:translate-y-0"
             : // Sized via .home-hero-orbit-slot so fullscreen deploys keep localhost scale.
-              "home-hero-orbit-slot z-[5] top-[30%] left-[66%] right-auto -translate-x-[14.6%] -translate-y-1/2 md:top-[54%] md:left-[70%] md:z-30"
+              "home-hero-orbit-slot z-[5] top-[30%] left-[66%] right-auto -translate-x-[14.6%] -translate-y-1/2 md:top-[54%] md:left-[62%] md:z-30"
         }`}
       >
         <div
