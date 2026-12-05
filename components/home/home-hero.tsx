@@ -51,8 +51,8 @@ export function HomeHero() {
           formOpen
             ? // Popup layout is desktop-only; mobile always keeps the orbit slot.
               "z-[5] top-[30%] left-[66%] right-auto w-[clamp(7rem,30vw,9rem)] -translate-x-[14.6%] -translate-y-1/2 md:top-[max(5.75rem,calc(50%-min(22rem,42svh)))] md:right-[max(1rem,16%)] md:left-auto md:z-30 md:w-[min(30rem,36vw)] md:translate-x-0 md:translate-y-0"
-            : // Bind to svh + tighter max so fullscreen deploys match localhost.
-              "z-[5] top-[30%] left-[66%] right-auto w-[clamp(7rem,30vw,9rem)] -translate-x-[14.6%] -translate-y-1/2 md:top-[54%] md:left-[70%] md:z-30 md:w-[min(12.5rem,12vw,28svh)]"
+            : // Sized via .home-hero-orbit-slot so fullscreen deploys keep localhost scale.
+              "home-hero-orbit-slot z-[5] top-[30%] left-[66%] right-auto -translate-x-[14.6%] -translate-y-1/2 md:top-[54%] md:left-[70%] md:z-30"
         }`}
       >
         <div
@@ -64,7 +64,7 @@ export function HomeHero() {
           style={{ transitionTimingFunction: ease }}
           aria-hidden={formOpen}
         >
-          <div className="pointer-events-none absolute top-1/2 left-1/2 h-[175%] w-[175%] -translate-x-1/2 -translate-y-1/2 md:h-[185%] md:w-[185%]">
+          <div className="pointer-events-none absolute top-1/2 left-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 md:h-[235%] md:w-[235%]">
             {/* Outer path stays put so the top stays slightly darker against the sky. */}
             <svg
               aria-hidden

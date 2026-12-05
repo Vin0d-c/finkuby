@@ -423,6 +423,17 @@ html[data-gliding] .glass-host { background: #ffffff !important; }
   to { transform: rotate(360deg); }
 }
 
+/* Home hero logo + orbit anchor — plain CSS so prod builds can't drop the size.
+   No small vw cap — that kept laptop widths looking unchanged/tiny. */
+.home-hero-orbit-slot {
+  width: clamp(8rem, 34vw, 10.5rem);
+}
+@media (min-width: 768px) {
+  .home-hero-orbit-slot {
+    width: min(18rem, 42svh);
+  }
+}
+
 @keyframes hero-trust-marquee {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
